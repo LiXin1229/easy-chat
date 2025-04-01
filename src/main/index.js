@@ -3,12 +3,20 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
-function createWindow() {
+const login_width = 300
+const login_height = 320
+// const register_height = 490
+
+const createWindow = () => {
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+    width: login_width,
+    height: login_height,
     show: false,
     autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    resizable: false,
+    // frame: true,
+    transparent: true,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

@@ -1,10 +1,14 @@
 <script setup>
-const ipcHandle = () => window.electron.ipcRenderer.send('ping')
+import { ElConfigProvider } from 'element-plus'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import { reactive } from 'vue'
 
+const config = reactive({
+  max: 3
+})
 </script>
 <template>
-  <div class="App">
-    <span>123</span>
-    <button @click="() => ipcHandle()">ipctest</button>
-  </div>
+  <el-config-provider :locale="zhCn" :message="config">
+    <router-view />
+  </el-config-provider>
 </template>
