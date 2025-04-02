@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Login from '../views/Login.vue'
+import Layout from '../views/Layout.vue'
 
 const router = createRouter({
   mode: 'hash',
@@ -12,6 +13,10 @@ const router = createRouter({
     {
       path: '/login',
       component: Login
+    },
+    {
+      path: '/layout',
+      component: Layout
     }
   ]
 })

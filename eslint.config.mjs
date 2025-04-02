@@ -13,5 +13,10 @@ export default [
       'vue/multi-word-component-names': 'off'
     }
   },
+  {
+    rules: {
+      'no-unused-vars': 'none' // 已声明的变量不使用不报错
+    }
+  },
   eslintConfigPrettier
 ]

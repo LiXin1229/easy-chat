@@ -1,6 +1,20 @@
 <script setup>
+// import { md5 } from 'js-md5'
 import { ref, reactive } from 'vue'
-import { validateCheckCode, validatePassWord, validatePhone } from '../utils/validate'
+import { useRouter } from 'vue-router'
+import { loginAPI, registerAPI } from '../api/login'
+import { validateCheckCode, validatePassWord, validatePhone, validateWxId, validatePassWord2 } from '../utils/validate'
+
+const router = useRouter()
+
+// 判断是否为登录状态
+let isLogin = ref(true)
+
+const changeType = () => {
+  ruleFormRef.value.resetFields()
+  isLogin.value = !isLogin.value
+  window.api.changeLoginType('change-login-type', isLogin.value)
+}
 
 // 表单验证
 const ruleFormRef = ref()
@@ -8,19 +22,63 @@ const ruleFormRef = ref()
 const ruleForm = reactive({
   phone: '',
   passWord: '',
-  checkCode: ''
+  checkCode: '',
+  wxId: '',
+  passWord2: ''
 })
 
 const rules = reactive({
   phone: [{ validator: validatePhone, trigger: 'blur' }],
   passWord: [{ validator: validatePassWord, trigger: 'blur' }],
-  checkCode: [{ validator: validateCheckCode, trigger: 'blur' }]
+  checkCode: [{ validator: validateCheckCode, trigger: 'blur' }],
+  wxId: [{ validator: validateWxId, trigger: 'blur' }],
+  passWord2: [{ validator: validatePassWord2, trigger: 'blur' }]
 })
+
+// 登录逻辑
+const submitForm = (formEl, isLogin) => {
+  if (isLogin) {
+    formEl.validate(async (valid) => {
+      if (!valid) return
+      let params = {
+        phone: ruleForm.phone,
+        passWord: ruleForm.passWord,
+        checkCode: ruleForm.checkCode
+      }
+      const res = await loginAPI(params)
+      console.log(res)
+      if (res.success) {
+        toLogin(res.token)
+      }
+    })
+  } else {
+    formEl.validate(async (valid) => {
+      if (!valid) return
+      let params = {
+        phone: ruleForm.phone,
+        passWord: ruleForm.passWord,
+        checkCode: ruleForm.checkCode,
+        wxId: ruleForm.wxId
+      }
+      const res = await registerAPI(params)
+      console.log(res)
+      if (res.success) {
+        toLogin(res.token)
+      }
+    })
+  }
+}
+
+// 跳转前的操作
+const toLogin = (data) => {
+  console.log(data)
+  router.replace('/layout')
+}
 </script>
 
 <template>
   <div class="login-panel">
-    <div class="title drag">Easy Chat</div>
+    <div class="title drag">微信</div>
     <el-form
       ref="ruleFormRef"
       style="max-width: 600px"
@@ -28,7 +86,6 @@ const rules = reactive({
       status-icon
       :rules="rules"
       size="large"
-      label-width="auto"
       class="demo-ruleForm"
     >
       <el-form-item prop="phone">
@@ -39,6 +96,13 @@ const rules = reactive({
           </template>
         </el-input>
       </el-form-item>
+      <el-form-item v-if="!isLogin" prop="wxId">
+        <el-input v-model="ruleForm.wxId" autocomplete="off" placeholder="设置微信号">
+          <template #prefix>
+            <span class="iconfont icon-user-nick"></span>
+          </template>
+        </el-input>
+      </el-form-item>
       <el-form-item prop="passWord">
         <el-input
           v-model="ruleForm.passWord"
@@ -46,6 +110,19 @@ const rules = reactive({
           show-password
           autocomplete="off"
           placeholder="请输入密码"
+        >
+          <template #prefix>
+            <span class="iconfont icon-password"></span>
+          </template>
+        </el-input>
+      </el-form-item>
+      <el-form-item v-if="!isLogin" prop="passWord2">
+        <el-input
+          v-model="ruleForm.passWord2"
+          type="password"
+          show-password
+          autocomplete="off"
+          placeholder="请再次输入密码"
         >
           <template #prefix>
             <span class="iconfont icon-password"></span>
@@ -63,17 +140,16 @@ const rules = reactive({
             <span class="iconfont icon-checkcode"></span>
           </template>
         </el-input>
-        <div class="check-code" @click="setCheckCode">
-          {{ checkCode }}
-        </div>
       </el-form-item>
       <el-form-item size="default">
-        <el-button type="primary" class="login-btn" @click="submitForm(ruleFormRef)">
-          登录
+        <el-button type="primary" class="login-btn" @click="submitForm(ruleFormRef, isLogin)">
+          {{ isLogin ? '登录' : '注册' }}
         </el-button>
       </el-form-item>
       <div class="btn-link">
-        <span>没有账号？</span>
+        <span @click="changeType">
+          {{ isLogin ? '没有账号？' : '已有账号' }}
+        </span>
       </div>
     </el-form>
   </div>
@@ -83,7 +159,7 @@ const rules = reactive({
 .login-panel {
   padding: 10px;
   background-color: #fff;
-  border-radius: 8px;
+  border-radius: 3px;
 
   .title {
     margin-bottom: 5px;
@@ -104,6 +180,7 @@ const rules = reactive({
     span {
       font-size: 14px;
       color: var(--text_link);
+      cursor: pointer;
     }
   }
 }

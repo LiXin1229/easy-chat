@@ -1,4 +1,187 @@
+## 创建项目
+
 ```
+node 版本: 22.11.0
+
+// 快速启动
 npm create @quick-start/electron easy-chat-front -- --template vue
+
+
 ```
+
+
+
+## 引入 Element-Plus
+
+```
+npm install element-plus --save
+
+// main.js
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+app.use(ElementPlus)
+
+// App.vue
+<!-- 设置组件库的语言环境为中文 -->   <!-- 消息提示的配置 -->
+<el-config-provider :locale="zhCn" :message="config">
+  <router-view />
+</el-config-provider>
+```
+
+
+
+## 安装其他依赖
+
+```
+npm i sass --save-dev
+npm i vue-router@4
+npm i axios
+npm i uuid
+```
+
+引入样式文件和 icon 图标
+
+![](D:\Projects\EasyChat\easy-chat-front\resources\样式文件.png)
+
+```
+// base.scss
+.drag {
+  /* 设置该属性表明这是可拖拽区域，用来移动窗口 */
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+```
+
+
+
+## 关闭 eslint 的某些警告
+
+```
+// eslint.config.mjs
+{
+  rules: {
+    'no-unused-vars': 'none' // 已声明的变量不使用不报错
+  }
+}
+```
+
+
+
+## 登录页面
+
+#### 在主进程中切换窗口大小
+
+```
+// main.js
+ipcMain.on('change-login-type', (event, isLogin) => {
+  if (isLogin) {
+    mainWindow.setSize(login_width, login_height)
+  } else {
+    mainWindow.setSize(login_width, register_height)
+  }
+})
+
+// preload.js
+// 定义自定义 API
+const api = {
+  changeLoginType: (channel, data) => ipcRenderer.send(channel, data)
+}
+
+// Login.vue
+const changeType = () => {
+  ruleFormRef.value.resetFields()
+  isLogin.value = !isLogin.value
+  window.api.changeLoginType('change-login-type', isLogin.value)
+}
+```
+
+
+
+#### axios 实例
+
+```
+// request.js
+// 创建axios实例
+const instance = axios.create({
+  timeout: 5000,
+  // 若是生产环境，则请求路径以 'http://127.0.0.1:5050' 开头
+  baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : '/api',
+  headers: {
+    'X-Requested-With': 'XMLHttpRequest'
+  }
+})
+```
+
+
+
+#### 使用 Mock 模拟请求响应
+
+```
+npm i mockjs
+
+// main.js(vue)
+if (process.env.NODE_ENV === 'development') {
+  import('./utils/mock').then(({ default: mock }) => {
+    // mock 已自动执行
+  })
+}
+
+// mock.js
+import Mock from 'mockjs'
+import { v4 as uuid } from 'uuid'
+
+// 模拟用户数据库，存储用户的手机号和对应的密码
+const users = [{
+  phone: '17370109760',
+  passWord: '123456',
+  wxId: '_3kyuejia',
+  token: ''
+}]
+
+const matchUser = (userList, target) => {
+  const res = {
+    isConclude: false,
+    token: ''
+  }
+  userList.forEach(ele => {
+    if (ele.phone === target.phone && ele.passWord === target.passWord) {
+      res.isConclude = true
+      ele.token = uuid()
+      res.token = ele.token
+    }
+    return
+  })
+  return res
+}
+
+// 登录
+Mock.mock('/api/login/login', 'post', (options) => {
+  const params = JSON.parse(options.body)
+  const { isConclude, token } = matchUser(users, params)
+  if (isConclude) {
+    return {
+      success: true,
+      message: '登录成功',
+      token
+    }
+  } else {
+    return {
+      success: false,
+      message: '手机号或密码错误'
+    }
+  }
+})
+
+export default function setupMock() {
+  // 可以添加更多的初始化逻辑
+}
+```
+
+
+
+
+
+
 

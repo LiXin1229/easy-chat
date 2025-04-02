@@ -1,0 +1,66 @@
+import Mock from 'mockjs'
+import { v4 as uuid } from 'uuid'
+
+// 模拟用户数据库，存储用户的手机号和对应的密码
+const users = [{
+  phone: '17370109760',
+  passWord: '123456',
+  wxId: '_3kyuejia',
+  token: ''
+}]
+
+const matchUser = (userList, target) => {
+  const res = {
+    isConclude: false,
+    token: ''
+  }
+  userList.forEach(ele => {
+    if (ele.phone === target.phone && ele.passWord === target.passWord) {
+      res.isConclude = true
+      ele.token = uuid()
+      res.token = ele.token
+    }
+    return
+  })
+  return res
+}
+
+// 登录
+Mock.mock('/api/login/login', 'post', (options) => {
+  const params = JSON.parse(options.body)
+  const { isConclude, token } = matchUser(users, params)
+  if (isConclude) {
+    return {
+      success: true,
+      message: '登录成功',
+      token
+    }
+  } else {
+    return {
+      success: false,
+      message: '手机号或密码错误'
+    }
+  }
+})
+
+// 注册
+Mock.mock('/api/login/register', 'post', options => {
+  console.log(users)
+  const { phone, passWord, wxId } = JSON.parse(options.body)
+  const token = uuid()
+  users.push({
+    phone,
+    passWord,
+    wxId,
+    token
+  })
+  return {
+    success: true,
+    message: '注册成功',
+    token: token
+  }
+})
+
+export default function setupMock() {
+  // 可以添加更多的初始化逻辑
+}

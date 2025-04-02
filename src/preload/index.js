@@ -1,8 +1,10 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // 定义自定义 API
-const api = {}
+const api = {
+  changeLoginType: (channel, data) => ipcRenderer.send(channel, data)
+}
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程
 // 否则，直接将这些 API 添加到 window 对象（即 DOM 全局对象）上

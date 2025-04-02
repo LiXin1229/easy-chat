@@ -3,12 +3,14 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
-const login_width = 300
+const login_width = 280
 const login_height = 320
-// const register_height = 490
+const register_height = 440
+
+let mainWindow
 
 const createWindow = () => {
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: login_width,
     height: login_height,
     show: false,
@@ -17,10 +19,18 @@ const createWindow = () => {
     resizable: false,
     // frame: true,
     transparent: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
+    icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
+    }
+  })
+
+  ipcMain.on('change-login-type', (event, isLogin) => {
+    if (isLogin) {
+      mainWindow.setSize(login_width, login_height)
+    } else {
+      mainWindow.setSize(login_width, register_height)
     }
   })
 
@@ -37,6 +47,7 @@ const createWindow = () => {
   // 根据当前的环境（开发环境或生产环境）来决定加载不同的内容
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+    // console.log((process.env['ELECTRON_RENDERER_URL']))
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
