@@ -3,7 +3,8 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // 定义自定义 API
 const api = {
-  changeLoginType: (channel, data) => ipcRenderer.send(channel, data)
+  changeLoginType: (data) => ipcRenderer.send('change-login-type', data),
+  openLayout: (data) => ipcRenderer.send('open-layout', data)
 }
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程

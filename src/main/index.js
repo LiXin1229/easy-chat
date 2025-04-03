@@ -4,9 +4,8 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
 const login_width = 280
-const login_height = 320
-const register_height = 440
-
+const login_height = 310
+// 280 310 430
 let mainWindow
 
 const createWindow = () => {
@@ -26,12 +25,21 @@ const createWindow = () => {
     }
   })
 
-  ipcMain.on('change-login-type', (event, isLogin) => {
-    if (isLogin) {
-      mainWindow.setSize(login_width, login_height)
-    } else {
-      mainWindow.setSize(login_width, register_height)
-    }
+  // 改变登录和注册时的窗口大小
+  ipcMain.on('change-login-type', (event, config) => {
+    console.log(config)
+    mainWindow.setResizable(true)
+    mainWindow.setSize(login_width, config.screenHeight)
+    mainWindow.setResizable(false)
+  })
+
+  // 打开主界面
+  ipcMain.on('open-layout', (event, config) => {
+    console.log(config)
+    // TOTD 对登录数据的操作
+
+    mainWindow.setSize(config.screenWidth, config.screenHeight)
+    mainWindow.setResizable(true)
   })
 
   mainWindow.on('ready-to-show', () => {

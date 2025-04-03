@@ -12,13 +12,15 @@ const users = [{
 const matchUser = (userList, target) => {
   const res = {
     isConclude: false,
-    token: ''
+    token: '',
+    wxId: ''
   }
   userList.forEach(ele => {
     if (ele.phone === target.phone && ele.passWord === target.passWord) {
       res.isConclude = true
       ele.token = uuid()
       res.token = ele.token
+      res.wxId = ele.wxId
     }
     return
   })
@@ -28,12 +30,13 @@ const matchUser = (userList, target) => {
 // 登录
 Mock.mock('/api/login/login', 'post', (options) => {
   const params = JSON.parse(options.body)
-  const { isConclude, token } = matchUser(users, params)
+  const { isConclude, token, wxId } = matchUser(users, params)
   if (isConclude) {
     return {
       success: true,
       message: '登录成功',
-      token
+      token,
+      wxId
     }
   } else {
     return {
@@ -57,7 +60,8 @@ Mock.mock('/api/login/register', 'post', options => {
   return {
     success: true,
     message: '注册成功',
-    token: token
+    token,
+    wxId
   }
 })
 

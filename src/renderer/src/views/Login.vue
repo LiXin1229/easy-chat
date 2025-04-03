@@ -12,17 +12,20 @@ let isLogin = ref(true)
 
 const changeType = () => {
   ruleFormRef.value.resetFields()
+  const config = {
+    screenHeight: isLogin.value ? 431 : 310
+  }
   isLogin.value = !isLogin.value
-  window.api.changeLoginType('change-login-type', isLogin.value)
+  window.api.changeLoginType(config)
 }
 
 // 表单验证
 const ruleFormRef = ref()
 
 const ruleForm = reactive({
-  phone: '',
-  passWord: '',
-  checkCode: '',
+  phone: '17370109760',
+  passWord: '123456',
+  checkCode: '1234',
   wxId: '',
   passWord2: ''
 })
@@ -48,7 +51,7 @@ const submitForm = (formEl, isLogin) => {
       const res = await loginAPI(params)
       console.log(res)
       if (res.success) {
-        toLogin(res.token)
+        toLogin(res)
       }
     })
   } else {
@@ -63,15 +66,25 @@ const submitForm = (formEl, isLogin) => {
       const res = await registerAPI(params)
       console.log(res)
       if (res.success) {
-        toLogin(res.token)
+        toLogin(res)
       }
     })
   }
 }
 
 // 跳转前的操作
-const toLogin = (data) => {
-  console.log(data)
+const toLogin = ({token, wxId}) => {
+  const box = document.querySelector('.login-panel')
+  console.log(box.offsetWidth)
+  console.log(box.offsetHeight)
+  const data = {
+    token,
+    wxId,
+    phone: ruleForm.phone,
+    screenHeight: 640,
+    screenWidth: 800
+  }
+  window.api.openLayout(data)
   router.replace('/layout')
 }
 </script>
