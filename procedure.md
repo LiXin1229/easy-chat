@@ -181,6 +181,47 @@ export default function setupMock() {
 
 
 
+## Layout 框架
+
+#### 使用 fontawesome 图标库
+
+```
+npm i @fortawesome/vue-fontawesome@latest-3 @fortawesome/free-solid-svg-icons @fortawesome/free-regular-svg-icons
+
+// main.js
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { faComment as faCommentSol } from '@fortawesome/free-solid-svg-icons'
+import { faComment as faCommentReg } from '@fortawesome/free-regular-svg-icons'
+import { faUser as faUserSol } from '@fortawesome/free-solid-svg-icons'
+import { faUser as faUserReg } from '@fortawesome/free-regular-svg-icons'
+// 将图标添加到库中
+library.add(
+  faCommentSol,
+  faCommentReg,
+  faUserSol,
+  faUserReg
+)
+// 全局注册
+app.component('font-awesome-icon', FontAwesomeIcon)
+
+// 组件中使用
+<font-awesome-icon :icon="['fas', 'comment']" style="color: var(--green);"/>
+<font-awesome-icon :icon="['far', 'comment']" />
+<font-awesome-icon :icon="['fas', 'user']" style="color: var(--green);"/>
+<font-awesome-icon :icon="['far', 'user']" />
+```
+
+
+
+tools
+
+
+
+
+
+
+
 
 
 

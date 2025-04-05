@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, Tray, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -16,8 +16,8 @@ const createWindow = () => {
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     resizable: false,
-    // frame: true,
-    transparent: true,
+    frame: false,
+    transparent: false,
     icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -35,11 +35,60 @@ const createWindow = () => {
 
   // 打开主界面
   ipcMain.on('open-layout', (event, config) => {
-    console.log(config)
+    // console.log(config)
     // TOTD 对登录数据的操作
 
     mainWindow.setSize(config.screenWidth, config.screenHeight)
     mainWindow.setResizable(true)
+    mainWindow.center() // 居中显示
+    mainWindow.setMaximizable(true) // 可以最大化
+    mainWindow.setMinimumSize(700, 500)
+  })
+
+  // 关闭窗口
+  ipcMain.on('close-mainWindow', () => {
+    // 直接结束主进程
+    // mainWindow.close()
+    // 将窗口从任务栏中移除，但窗口实例依然存在
+    mainWindow.setSkipTaskbar(true)
+    mainWindow.hide()
+  })
+
+  // 最大化
+  ipcMain.on('check-maximized', (event) => {
+    const isMax = mainWindow.isMaximized()
+    !isMax ? mainWindow.maximize() : mainWindow.unmaximize()
+    event.sender.send('maximized-status', !isMax)
+  })
+
+  // 最小化
+  ipcMain.on('check-minimized', () => {
+    const isMin = mainWindow.isMinimized()
+    !isMin ? mainWindow.minimize() : mainWindow.restore()
+  })
+
+  // 置顶
+  ipcMain.on('check-topUp', (event) => {
+    const isTop = mainWindow.isAlwaysOnTop()
+    mainWindow.setAlwaysOnTop(!isTop, 'screen')
+    event.sender.send('topup-status', !isTop)
+  })
+
+  // 托盘菜单
+  const trayMenu = Menu.buildFromTemplate([
+    {
+      label: '退出微信',
+      click: () => app.quit()
+    }
+  ])
+
+  // 托盘
+  const tray = new Tray(icon)
+  tray.setToolTip('微信')
+  tray.setContextMenu(trayMenu)
+  tray.on('click', () => { // 点击托盘图标重新显示窗口
+    mainWindow.setSkipTaskbar(false)
+    mainWindow.show()
   })
 
   mainWindow.on('ready-to-show', () => {
@@ -73,9 +122,6 @@ app.whenReady().then(() => {
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
-
-  // IPC 测试
-  ipcMain.on('ping', () => console.log('pong'))
 
   createWindow()
 

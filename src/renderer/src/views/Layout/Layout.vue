@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import Navbar from './Navbar.vue'
-import Contact from '../Chat/Contact.vue'
-import Chat from '../Chat/Chat.vue'
+
+const router = useRouter()
+
+onMounted(() => {
+  router.push('/layout/chat')
+})
 </script>
 
 <template>
@@ -10,12 +16,7 @@ import Chat from '../Chat/Chat.vue'
       <Navbar />
     </div>
     <div class="main-content">
-      <div class="chat-list">
-        <Contact />
-      </div>
-      <div class="chat-content">
-        <Chat />
-      </div>
+      <router-view></router-view>
     </div>
   </div>
 </template>
@@ -28,10 +29,6 @@ import Chat from '../Chat/Chat.vue'
   .main-content {
     display: flex;
     justify-content: left;
-
-    .chat-list {
-      border-right: 1.5px solid #ccc;
-    }
   }
 }
 </style>

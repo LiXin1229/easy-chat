@@ -18,15 +18,14 @@ import TopTools from '../Layout/TopTools.vue'
 <style scoped lang="scss">
 .chat {
   height: 100vh;
-  width: 520px;
+  width: calc(100vw - 55px - 220px);
   background-color: rgb(245, 245, 245);
 
   .top {
     height: 60px;
+    border-bottom: 1px solid #dddd;
 
-    .title {
-
-    }
+    // .title {}
   }
 }
 </style>

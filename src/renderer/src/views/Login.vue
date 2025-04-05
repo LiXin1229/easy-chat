@@ -74,9 +74,6 @@ const submitForm = (formEl, isLogin) => {
 
 // 跳转前的操作
 const toLogin = ({token, wxId}) => {
-  const box = document.querySelector('.login-panel')
-  console.log(box.offsetWidth)
-  console.log(box.offsetHeight)
   const data = {
     token,
     wxId,

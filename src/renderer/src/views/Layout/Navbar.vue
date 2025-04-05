@@ -1,10 +1,37 @@
 <script setup>
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
+let activeBar = ref('')
+
+const changeActive = (active) => {
+  activeBar.value = active
+  router.push({
+    path: '/layout/' + active
+  })
+}
+
+onMounted(() => {
+  changeActive('chat')
+})
 </script>
 
 <template>
   <div class="navbar">
-
+    <div class="profile">
+      <img src="../../assets/img/头像1.jpg" alt="">
+    </div>
+    <ul class="no-drag">
+      <li @click="changeActive('chat')">
+        <font-awesome-icon v-if="activeBar === 'chat'" class="icon" :icon="['fas', 'comment']" style="color: var(--green);"/>
+        <font-awesome-icon v-else class="icon" :icon="['far', 'comment']" style="color: rgb(171, 171, 171)"/>
+      </li>
+      <li @click="changeActive('connect')">
+        <font-awesome-icon v-if="activeBar === 'connect'" class="icon" :icon="['fas', 'user']" style="color: var(--green);"/>
+        <font-awesome-icon v-else class="icon" :icon="['far', 'user']" style="color: rgb(171, 171, 171)"/>
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -13,5 +40,30 @@
   height: 100vh;
   width: 55px;
   background-color: rgb(46, 46, 46);
+  padding-top: 35px;
+
+  .profile {
+    width: 35px;
+    height: 35px;
+    margin: 0 auto;
+    margin-bottom: 30px;
+
+    img {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  ul {
+
+    li {
+      text-align: center;
+      height: 40px;
+
+      .icon {
+        font-size: 18px;
+      }
+    }
+  }
 }
 </style>
