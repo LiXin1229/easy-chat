@@ -5,7 +5,7 @@ import icon from '../../resources/icon.png?asset'
 
 const login_width = 280
 const login_height = 310
-// 280 310 430
+
 let mainWindow
 
 const createWindow = () => {

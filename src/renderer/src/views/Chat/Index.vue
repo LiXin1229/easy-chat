@@ -1,6 +1,13 @@
 <script setup>
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import ChatList from './ChatList.vue'
-import Chat from './Chat.vue'
+
+const router = useRouter()
+
+onMounted(() => {
+  router.push('/layout/chatIndex/blank')
+})
 </script>
 
 <template>
@@ -8,7 +15,7 @@ import Chat from './Chat.vue'
     <ChatList />
   </div>
   <div class="chat-content">
-    <Chat />
+    <router-view></router-view>
   </div>
 </template>
 

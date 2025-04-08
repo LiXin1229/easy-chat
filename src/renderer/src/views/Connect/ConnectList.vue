@@ -1,5 +1,14 @@
 <script setup>
 import Search from '../Layout/Search.vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const handleClick = (path) => {
+  router.push({
+    path: path
+  })
+}
 </script>
 
 <template>
@@ -12,7 +21,7 @@ import Search from '../Layout/Search.vue'
           通讯录管理</div>
       </div>
       <div class="font-title">新的朋友</div>
-      <div class="demo-item">
+      <div class="demo-item" @click="handleClick('newfriends')">
         <div class="profile">
           <img src="../../assets/img/头像1.jpg" alt="">
         </div>
@@ -21,7 +30,7 @@ import Search from '../Layout/Search.vue'
         </div>
       </div>
       <div class="font-title">公众号</div>
-      <div class="demo-item">
+      <div class="demo-item" @click="handleClick('officialAccount')">
         <div class="profile">
           <img src="../../assets/img/头像1.jpg" alt="">
         </div>

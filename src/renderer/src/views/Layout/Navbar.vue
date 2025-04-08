@@ -6,14 +6,15 @@ const router = useRouter()
 let activeBar = ref('')
 
 const changeActive = (active) => {
+  if (activeBar.value === active) return
   activeBar.value = active
-  router.push({
+  router.replace({
     path: '/layout/' + active
   })
 }
 
 onMounted(() => {
-  changeActive('chat')
+  changeActive('chatIndex')
 })
 </script>
 
@@ -23,12 +24,12 @@ onMounted(() => {
       <img src="../../assets/img/头像1.jpg" alt="">
     </div>
     <ul class="no-drag">
-      <li @click="changeActive('chat')">
-        <font-awesome-icon v-if="activeBar === 'chat'" class="icon" :icon="['fas', 'comment']" style="color: var(--green);"/>
+      <li @click="changeActive('chatIndex')">
+        <font-awesome-icon v-if="activeBar === 'chatIndex'" class="icon" :icon="['fas', 'comment']" style="color: var(--green);"/>
         <font-awesome-icon v-else class="icon" :icon="['far', 'comment']" style="color: rgb(171, 171, 171)"/>
       </li>
-      <li @click="changeActive('connect')">
-        <font-awesome-icon v-if="activeBar === 'connect'" class="icon" :icon="['fas', 'user']" style="color: var(--green);"/>
+      <li @click="changeActive('connectIndex')">
+        <font-awesome-icon v-if="activeBar === 'connectIndex'" class="icon" :icon="['fas', 'user']" style="color: var(--green);"/>
         <font-awesome-icon v-else class="icon" :icon="['far', 'user']" style="color: rgb(171, 171, 171)"/>
       </li>
     </ul>
@@ -59,6 +60,7 @@ onMounted(() => {
     li {
       text-align: center;
       height: 40px;
+      cursor: pointer;
 
       .icon {
         font-size: 18px;

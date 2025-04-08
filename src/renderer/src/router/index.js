@@ -1,8 +1,15 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import Layout from '../views/Layout/Layout.vue'
-import Chat from '../views/Chat/Index.vue'
-import Connect from '../views/Connect/Index.vue'
+import Blank from '../views/Layout/Blank.vue'
+
+import ChatIndex from '../views/Chat/Index.vue'
+import Chat from '../views/Chat/Chat.vue'
+
+import ConnectIndex from '../views/Connect/Index.vue'
+import Connect from '../views/Connect/Connect.vue'
+import NewFriends from '../views/Connect/NewFriends.vue'
+import OfficialAccount from '../views/Connect/OfficialAccount.vue'
 
 const router = createRouter({
   mode: 'hash',
@@ -21,12 +28,40 @@ const router = createRouter({
       component: Layout,
       children: [
         {
-          path: 'chat',
-          component: Chat
+          path: 'chatIndex',
+          component: ChatIndex,
+          children: [
+            {
+              path: 'chat',
+              component: Chat
+            },
+            {
+              path: 'blank',
+              component: Blank
+            }
+          ]
         },
         {
-          path: 'connect',
-          component: Connect
+          path: 'connectIndex',
+          component: ConnectIndex,
+          children: [
+            {
+              path: 'connect',
+              component: Connect
+            },
+            {
+              path: 'blank',
+              component: Blank
+            },
+            {
+              path: 'newfriends',
+              component: NewFriends
+            },
+            {
+              path: 'officialAccount',
+              component: OfficialAccount
+            }
+          ]
         }
       ]
     }

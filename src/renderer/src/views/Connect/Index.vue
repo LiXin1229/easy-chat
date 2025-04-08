@@ -1,6 +1,13 @@
 <script setup>
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import ConnectList from './ConnectList.vue'
-import Connect from './Connect.vue'
+
+const router = useRouter()
+
+onMounted(() => {
+  router.push('/layout/connectIndex/blank')
+})
 </script>
 
 <template>
@@ -8,7 +15,7 @@ import Connect from './Connect.vue'
     <ConnectList />
   </div>
   <div class="connect-content">
-    <Connect />
+    <router-view></router-view>
   </div>
 </template>
 

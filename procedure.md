@@ -69,6 +69,52 @@ npm i uuid
 
 
 
+## 主进程文件
+
+```
+const login_width = 280
+const login_height = 310
+let mainWindow
+
+const createWindow = () => {
+  mainWindow = new BrowserWindow({
+    width: login_width,
+    height: login_height,
+    show: false,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    resizable: false,
+    frame: false,
+    transparent: false,
+    icon: icon,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false
+    }
+  })
+  
+  mainWindow.on('ready-to-show', () => {
+    mainWindow.show()
+  })
+
+  mainWindow.webContents.setWindowOpenHandler((details) => {
+    shell.openExternal(details.url)
+    return { action: 'deny' }
+  })
+
+  // 基于 electron-vite 命令行工具来实现渲染进程的热模块替换
+  // 根据当前的环境（开发环境或生产环境）来决定加载不同的内容
+  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+    // console.log((process.env['ELECTRON_RENDERER_URL']))
+  } else {
+    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+}
+```
+
+
+
 ## 登录页面
 
 #### 在主进程中切换窗口大小
@@ -214,13 +260,100 @@ app.component('font-awesome-icon', FontAwesomeIcon)
 
 
 
-tools
+#### TopTools
+
+```
+// main.js
+// 关闭窗口
+  ipcMain.on('close-mainWindow', () => {
+    // 直接结束主进程
+    // mainWindow.close()
+    // 将窗口从任务栏中移除，但窗口实例依然存在
+    mainWindow.setSkipTaskbar(true)
+    mainWindow.hide()
+  })
+
+  // 最大化
+  ipcMain.on('check-maximized', (event) => {
+    const isMax = mainWindow.isMaximized()
+    !isMax ? mainWindow.maximize() : mainWindow.unmaximize()
+    event.sender.send('maximized-status', !isMax)
+  })
+
+  // 最小化
+  ipcMain.on('check-minimized', () => {
+    const isMin = mainWindow.isMinimized()
+    !isMin ? mainWindow.minimize() : mainWindow.restore()
+  })
+
+  // 置顶
+  ipcMain.on('check-topUp', (event) => {
+    const isTop = mainWindow.isAlwaysOnTop()
+    mainWindow.setAlwaysOnTop(!isTop, 'screen')
+    event.sender.send('topup-status', !isTop)
+  })
+  
+// preload.js
+const api = {
+  closeMainWindow: () => ipcRenderer.send('close-mainWindow'),
+  checkMaximized: () => ipcRenderer.send('check-maximized'),
+  onMaximizedStatus: (callback) => ipcRenderer.on('maximized-status', (event, isMax) => callback(isMax)),
+  checkMinimized: () => ipcRenderer.send('check-minimized'),
+  checkTopUp: () => ipcRenderer.send('check-topUp'),
+  onTopupStatus: (callback) => ipcRenderer.on('topup-status', (event, isTop) => callback(isTop))
+}
+
+// TopTools.vue
+const handleClick = (type) => {
+  switch (type) {
+    case 'close':
+      window.api.closeMainWindow()
+      break;
+    case 'maximize':
+      window.api.checkMaximized()
+      break;
+    case 'minimize':
+      window.api.checkMinimized()
+      break;
+    case 'topup':
+      window.api.checkTopUp()
+      break;
+  }
+}
+// onMounted时挂载一次，否则会重复监听
+onMounted(() => {
+  window.api.onMaximizedStatus((value) => {
+    isMax.value = value
+  })
+
+  window.api.onTopupStatus((value) => {
+    isTop.value = value
+  })
+})
+```
 
 
 
+#### 设置托盘
 
+```
+// 托盘菜单
+const trayMenu = Menu.buildFromTemplate([
+  {
+    label: '退出微信',
+    click: () => app.quit()
+  }
+])
 
-
+// 托盘
+const tray = new Tray(icon)
+tray.setToolTip('微信')
+tray.setContextMenu(trayMenu)
+tray.on('click', () => { // 点击托盘图标重新显示窗口
+  mainWindow.setSkipTaskbar(false)
+  mainWindow.show()
+})
+```
 
 
 

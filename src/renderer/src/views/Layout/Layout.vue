@@ -6,7 +6,7 @@ import Navbar from './Navbar.vue'
 const router = useRouter()
 
 onMounted(() => {
-  router.push('/layout/chat')
+  router.push('/layout/chatIndex')
 })
 </script>
 
