@@ -1,14 +1,69 @@
 <script setup>
+import { pinyin } from 'pinyin-pro'
 import Search from '../Layout/Search.vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useConnectors } from '../../stores/connect'
+import { storeToRefs } from 'pinia'
 
 const router = useRouter()
+const ConnectorsStore = useConnectors()
 
-const handleClick = (path) => {
+// 选中的联系人
+const selectedConnector = ref()
+
+const handleUnClick = (path) => {
+  selectedConnector.value = path
   router.push({
-    path: path
+    name: path
   })
 }
+
+const handleCoClick = (connector) => {
+  selectedConnector.value = connector.wxId
+}
+
+// 所有联系人
+const { ConnectorsList } = storeToRefs(ConnectorsStore)
+
+// 按拼音处理联系人
+const pinyinConnectorsList = ref([])
+
+watch(ConnectorsList, () => {
+  // console.log(ConnectorsList.value)
+  const pinyinList = []
+
+  ConnectorsList.value.forEach(ele => {
+    const firstWord = pinyin(ele.nickname.charAt(0), {
+      pattern: 'first',  // 只要首字母
+      toneType: 'none',  // 不带声调
+      type: 'string'      // 返回数组格式
+    }).toUpperCase()
+    ele.firstWord = firstWord
+    pinyinList.indexOf(firstWord) === -1 && pinyinList.push(firstWord) // 将不重复的首字母添加到首字母集
+
+    const namePinyin = pinyin(ele.nickname, {
+      toneType: 'none',
+      type: 'string'
+    })
+    ele.pinyin = namePinyin
+  })
+
+  pinyinList.sort((a, b) => a - b) // 排序
+
+  pinyinList.forEach(firstWord => {
+    const list = ConnectorsList.value.filter(p => p.firstWord === firstWord)
+    pinyinConnectorsList.value.push({
+      firstWord,
+      list
+    })
+  })
+  // console.log(pinyinConnectorsList.value)
+})
+
+onMounted(() => {
+  ConnectorsStore.loadAllConnectors()
+})
 </script>
 
 <template>
@@ -21,7 +76,7 @@ const handleClick = (path) => {
           通讯录管理</div>
       </div>
       <div class="font-title">新的朋友</div>
-      <div class="demo-item" @click="handleClick('newfriends')">
+      <div :class="['demo-item', selectedConnector === 'newfriends' && 'selected']" @click="handleUnClick('newfriends')">
         <div class="profile">
           <img src="../../assets/img/头像1.jpg" alt="">
         </div>
@@ -30,7 +85,7 @@ const handleClick = (path) => {
         </div>
       </div>
       <div class="font-title">公众号</div>
-      <div class="demo-item" @click="handleClick('officialAccount')">
+      <div :class="['demo-item', selectedConnector === 'newfriends' && 'officialAccount']" @click="handleUnClick('officialAccount')">
         <div class="profile">
           <img src="../../assets/img/头像1.jpg" alt="">
         </div>
@@ -38,7 +93,22 @@ const handleClick = (path) => {
           公众号
         </div>
       </div>
-      <div v-for="item in 20" :key="item" class="demo-item">{{ item }}</div>
+      <div v-for="pinyinList in pinyinConnectorsList" :key="pinyinList.firstWord">
+        <div class="font-title">
+          {{ pinyinList.firstWord }}
+        </div>
+        <div :class="['demo-item', selectedConnector === connector.wxId && 'selected']"
+          v-for="connector in pinyinList.list"
+          :key="connector.id"
+          @click="handleCoClick(connector)">
+          <div class="profile">
+            <img :src="connector.profile_img" alt="">
+          </div>
+          <div class="item-name">
+            {{ connector.nickname }}
+          </div>
+        </div>
+      </div>
     </el-scrollbar>
   </div>
 </template>
@@ -76,6 +146,11 @@ const handleClick = (path) => {
     position: relative;
     height: 60px;
     padding: 10px;
+    cursor: default;
+
+    &:hover:not(.selected) {
+      background-color: rgb(220, 218, 217);
+    }
 
     .profile {
       width: 35px;
@@ -93,6 +168,10 @@ const handleClick = (path) => {
       transform: translateY(-50%);
       color: #333;
     }
+  }
+
+  .selected {
+    background-color: rgb(198, 197, 196);
   }
 }
 </style>

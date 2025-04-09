@@ -28,26 +28,31 @@ const matchUser = (userList, target) => {
 }
 
 // 登录
-Mock.mock('/api/login/login', 'post', (options) => {
+Mock.mock('http://127.0.0.1:4523/m1/6160440-5852491-default/api/login/login', 'post', (options) => {
   const params = JSON.parse(options.body)
   const { isConclude, token, wxId } = matchUser(users, params)
   if (isConclude) {
     return {
-      success: true,
-      message: '登录成功',
-      token,
-      wxId
+      code: 200,
+      message: 'success',
+      data: {
+        token,
+        wxId
+      }
     }
   } else {
     return {
-      success: false,
-      message: '手机号或密码错误'
+      code: 400,
+      message: 'fail',
+      data: {
+        message: '手机号或密码错误'
+      }
     }
   }
 })
 
 // 注册
-Mock.mock('/api/login/register', 'post', options => {
+Mock.mock('http://127.0.0.1:4523/m1/6160440-5852491-default/api/login/register', 'post', options => {
   console.log(users)
   const { phone, passWord, wxId } = JSON.parse(options.body)
   const token = uuid()

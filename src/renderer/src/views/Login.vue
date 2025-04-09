@@ -49,9 +49,9 @@ const submitForm = (formEl, isLogin) => {
         checkCode: ruleForm.checkCode
       }
       const res = await loginAPI(params)
-      console.log(res)
-      if (res.success) {
-        toLogin(res)
+      // console.log(res)
+      if (res.code === 200) {
+        toLogin(res.data)
       }
     })
   } else {

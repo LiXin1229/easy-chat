@@ -6,7 +6,7 @@ import TopTools from '../Layout/TopTools.vue'
   <div class="connect">
     <div class="top drag">
       <TopTools>
-        <div class="title">新的朋友</div>
+        <div class="back">返回</div>
       </TopTools>
     </div>
     <div class="content">
@@ -25,9 +25,7 @@ import TopTools from '../Layout/TopTools.vue'
     height: 60px;
     border-bottom: 1px solid #dddd;
 
-    .title {
-
-    }
+    // .back {}
   }
 }
 </style>

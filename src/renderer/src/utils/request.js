@@ -13,7 +13,7 @@ const customConfig = {
 // 创建axios实例
 const instance = axios.create({
   timeout: 5000,
-  baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : '/api',
+  baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : 'http://127.0.0.1:4523/m1/6160440-5852491-default/api',
   headers: {
     'X-Requested-With': 'XMLHttpRequest'
   }
@@ -52,9 +52,10 @@ instance.interceptors.response.use(
     if (customConfig.loading) {
       customConfig.loading.close() // 如果有 loading, 则关闭
     }
-    if (!response.data.success) {
+    // console.log(response)
+    if (response.data.code !== 200) {
       ElMessage({
-        message: response.data.message,
+        message: response.data.data.message,
         type: 'error'
       })
     }
