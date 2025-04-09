@@ -357,5 +357,86 @@ tray.on('click', () => { // 点击托盘图标重新显示窗口
 
 
 
+## Connect 联系人管理
+
+#### 引入 pinia 管理联系人
+
+```
+npm i pinia
+
+// main.js
+import { createPinia } from 'pinia'
+app.use(createPinia())
+
+// store/connect.js
+import { defineStore } from 'pinia'
+import { getAllConnectors } from '../api/connect'
+
+export const useConnectors = defineStore('connectors', {
+  state: () => {
+    return {
+      ConnectorsList: []
+    }
+  },
+  actions: {
+    async loadAllConnectors () {
+      const { data: { connectors } } = await getAllConnectors()
+      // console.log(connectors)
+      this.ConnectorsList = connectors
+    }
+  },
+  getters: {
+    newFriends (state) {
+      return state.ConnectorsList.filter(friend => friend.isnew)
+    }
+  }
+})
+
+// Connect/ConnectList.vue
+import { useConnectors } from '../../stores/connect'
+import { storeToRefs } from 'pinia'
+const ConnectorsStore = useConnectors()
+// 所有联系人
+const { ConnectorsList } = storeToRefs(ConnectorsStore)
+
+// Connect/NewFriends.vue
+import { useConnectors } from '../../stores/connect'
+import { storeToRefs } from 'pinia'
+const ConnectorsStore = useConnectors()
+const { newFriends } = storeToRefs(ConnectorsStore)
+```
+
+
+
+#### 使用 pinyin-pro
+
+pinyin-pro 是一个功能强大的汉字拼音转换库
+
+```
+npm install pinyin-pro --save
+
+import { pinyin } from 'pinyin-pro'
+
+const firstWord = pinyin(ele.nickname.charAt(0), {
+   pattern: 'first',  // 只要首字母
+   toneType: 'none',  // 不带声调
+   type: 'string'      // 返回数组格式
+}).toUpperCase()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

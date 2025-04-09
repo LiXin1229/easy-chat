@@ -26,15 +26,14 @@ const createWindow = () => {
   })
 
   // 改变登录和注册时的窗口大小
-  ipcMain.on('change-login-type', (event, config) => {
-    console.log(config)
+  ipcMain.handle('change-login-type', (event, config) => {
     mainWindow.setResizable(true)
     mainWindow.setSize(login_width, config.screenHeight)
     mainWindow.setResizable(false)
   })
 
   // 打开主界面
-  ipcMain.on('open-layout', (event, config) => {
+  ipcMain.handle('open-layout', (event, config) => {
     // console.log(config)
     // TOTD 对登录数据的操作
 
@@ -46,7 +45,7 @@ const createWindow = () => {
   })
 
   // 关闭窗口
-  ipcMain.on('close-mainWindow', () => {
+  ipcMain.handle('close-mainWindow', () => {
     // 直接结束主进程
     // mainWindow.close()
     // 将窗口从任务栏中移除，但窗口实例依然存在
@@ -55,23 +54,23 @@ const createWindow = () => {
   })
 
   // 最大化
-  ipcMain.on('check-maximized', (event) => {
+  ipcMain.handle('check-maximized', () => {
     const isMax = mainWindow.isMaximized()
     !isMax ? mainWindow.maximize() : mainWindow.unmaximize()
-    event.sender.send('maximized-status', !isMax)
+    return !isMax
   })
 
   // 最小化
-  ipcMain.on('check-minimized', () => {
+  ipcMain.handle('check-minimized', () => {
     const isMin = mainWindow.isMinimized()
     !isMin ? mainWindow.minimize() : mainWindow.restore()
   })
 
   // 置顶
-  ipcMain.on('check-topUp', (event) => {
+  ipcMain.handle('check-topUp', () => {
     const isTop = mainWindow.isAlwaysOnTop()
     mainWindow.setAlwaysOnTop(!isTop, 'screen')
-    event.sender.send('topup-status', !isTop)
+    return !isTop
   })
 
   // 托盘菜单

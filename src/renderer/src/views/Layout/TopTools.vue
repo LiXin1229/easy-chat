@@ -1,35 +1,25 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 let isMax = ref(false)
 let isTop = ref(false)
 
-const handleClick = (type) => {
+const handleClick = async (type) => {
   switch (type) {
     case 'close':
       window.api.closeMainWindow()
       break;
     case 'maximize':
-      window.api.checkMaximized()
+      isMax.value = await window.api.checkMaximized()
       break;
     case 'minimize':
       window.api.checkMinimized()
       break;
     case 'topup':
-      window.api.checkTopUp()
+      isTop.value = await window.api.checkTopUp()
       break;
   }
 }
-
-onMounted(() => {
-  window.api.onMaximizedStatus((value) => {
-    isMax.value = value
-  })
-
-  window.api.onTopupStatus((value) => {
-    isTop.value = value
-  })
-})
 </script>
 
 <template>

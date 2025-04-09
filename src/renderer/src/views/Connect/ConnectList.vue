@@ -1,7 +1,7 @@
 <script setup>
 import { pinyin } from 'pinyin-pro'
 import Search from '../Layout/Search.vue'
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
