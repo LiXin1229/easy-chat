@@ -1,5 +1,7 @@
 import axios from 'axios'
 import { ElLoading, ElMessage } from 'element-plus'
+import { useUser } from '../stores/user'
+import { storeToRefs } from 'pinia'
 
 const contentTypeForm = 'application/x-www-form-urlencoded;charset=UTF-8'
 const contentTypeJson = 'application/json'
@@ -13,7 +15,8 @@ const customConfig = {
 // 创建axios实例
 const instance = axios.create({
   timeout: 5000,
-  baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : 'http://127.0.0.1:4523/m1/6160440-5852491-default/api',
+  // baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : 'http://127.0.0.1:4523/m1/6160440-5852491-default/api',
+  baseURL: import.meta.env.PROD ? 'http://127.0.0.1:9091/api' : '/api',
   headers: {
     'X-Requested-With': 'XMLHttpRequest'
   }
@@ -22,6 +25,15 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
   (config) => {
+    const UserStore = useUser()
+    const { getToken } = storeToRefs(UserStore)
+
+    // 添加 token
+    const token = getToken.value
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+
     if (customConfig.showLoading) {
       // loading 动画
       const loading = ElLoading.service({
@@ -113,7 +125,13 @@ const request = ({ url, params = {}, dataType = 'form', showLoading = false, met
     'Content-Type': contentType
   }
 
-  return instance[method](url, params).catch((error) => {
+  const config = {
+    url,
+    method,
+    params
+  }
+
+  return instance(config).catch((error) => {
     ElMessage({
       message: error.message,
       type: 'error'

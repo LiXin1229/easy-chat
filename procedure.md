@@ -334,6 +334,70 @@ onMounted(() => {
 
 
 
+#### 使用 invoke 和 handle 优化 
+
+```
+  // main.js
+  // 关闭窗口
+  ipcMain.handle('close-mainWindow', () => {
+    // 直接结束主进程
+    // mainWindow.close()
+    // 将窗口从任务栏中移除，但窗口实例依然存在
+    mainWindow.setSkipTaskbar(true)
+    mainWindow.hide()
+  })
+
+  // 最大化
+  ipcMain.handle('check-maximized', () => {
+    const isMax = mainWindow.isMaximized()
+    !isMax ? mainWindow.maximize() : mainWindow.unmaximize()
+    return !isMax
+  })
+
+  // 最小化
+  ipcMain.handle('check-minimized', () => {
+    const isMin = mainWindow.isMinimized()
+    !isMin ? mainWindow.minimize() : mainWindow.restore()
+  })
+
+  // 置顶
+  ipcMain.handle('check-topUp', () => {
+    const isTop = mainWindow.isAlwaysOnTop()
+    mainWindow.setAlwaysOnTop(!isTop, 'screen')
+    return !isTop
+  })
+ 
+ // preload.js
+ const api = {
+   changeLoginType: (data) => ipcRenderer.invoke('change-login-type', data),
+   openLayout: (data) => ipcRenderer.invoke('open-layout', data),
+   closeMainWindow: () => ipcRenderer.invoke('close-mainWindow'),
+   checkMaximized: async () => await ipcRenderer.invoke('check-maximized'),
+   checkMinimized: () => ipcRenderer.invoke('check-minimized'),
+   checkTopUp: async () => await ipcRenderer.invoke('check-topUp')
+ }
+ 
+ // TopTools.vue
+ const handleClick = async (type) => {
+  switch (type) {
+    case 'close':
+      window.api.closeMainWindow()
+      break;
+    case 'maximize':
+      isMax.value = await window.api.checkMaximized()
+      break;
+    case 'minimize':
+      window.api.checkMinimized()
+      break;
+    case 'topup':
+      isTop.value = await window.api.checkTopUp()
+      break;
+  }
+}
+```
+
+
+
 #### 设置托盘
 
 ```
@@ -426,9 +490,11 @@ const firstWord = pinyin(ele.nickname.charAt(0), {
 
 
 
+## 建立 ws 连接
 
-
-
+```
+npm install ws
+```
 
 
 

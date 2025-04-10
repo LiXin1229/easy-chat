@@ -4,8 +4,10 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { loginAPI, registerAPI } from '../api/login'
 import { validateCheckCode, validatePassWord, validatePhone, validateWxId, validatePassWord2 } from '../utils/validate'
+import { useUser } from '../stores/user'
 
 const router = useRouter()
+const UserStore = useUser()
 
 // 判断是否为登录状态
 let isLogin = ref(true)
@@ -45,11 +47,10 @@ const submitForm = (formEl, isLogin) => {
       if (!valid) return
       let params = {
         phone: ruleForm.phone,
-        passWord: ruleForm.passWord,
-        checkCode: ruleForm.checkCode
+        password: ruleForm.passWord
       }
       const res = await loginAPI(params)
-      // console.log(res)
+      console.log(res)
       if (res.code === 200) {
         toLogin(res.data)
       }
@@ -73,15 +74,18 @@ const submitForm = (formEl, isLogin) => {
 }
 
 // 跳转前的操作
-const toLogin = ({token, wxId}) => {
-  const data = {
-    token,
-    wxId,
-    phone: ruleForm.phone,
+const toLogin = (data) => {
+  console.log(data)
+  UserStore.setUserInfo(data)
+
+  const config = {
+    // token,
+    // wxId,
+    // phone: ruleForm.phone,
     screenHeight: 640,
     screenWidth: 800
   }
-  window.api.openLayout(data)
+  window.api.openLayout(config)
   router.replace('/layout')
 }
 </script>

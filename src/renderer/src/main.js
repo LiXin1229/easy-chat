@@ -11,11 +11,11 @@ import './assets/icon/iconfont.css'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import './utils/fontawesome'
 
-if (process.env.NODE_ENV === 'development') {
-  import('./utils/mock').then(({ default: mock }) => {
-    // mock 已自动执行
-  })
-}
+// if (process.env.NODE_ENV === 'development') {
+//   import('./utils/mock').then(({ default: mock }) => {
+//     // mock 已自动执行
+//   })
+// }
 
 const app = createApp(App)
 app.use(ElementPlus)

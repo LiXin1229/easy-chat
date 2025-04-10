@@ -2,6 +2,7 @@ import { app, shell, BrowserWindow, ipcMain, Tray, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { initWs, closeWs } from './wsClient'
 
 const login_width = 280
 const login_height = 310
@@ -36,6 +37,9 @@ const createWindow = () => {
   ipcMain.handle('open-layout', (event, config) => {
     // console.log(config)
     // TOTD 对登录数据的操作
+
+    // 连接 ws
+    initWs()
 
     mainWindow.setSize(config.screenWidth, config.screenHeight)
     mainWindow.setResizable(true)
@@ -92,6 +96,10 @@ const createWindow = () => {
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
+  })
+
+  mainWindow.on('close', () => {
+    closeWs()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
