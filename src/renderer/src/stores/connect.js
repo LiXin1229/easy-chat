@@ -1,22 +1,26 @@
 import { defineStore } from 'pinia'
 import { getAllConnectors } from '../api/connect'
+import { useUser } from '../stores/user'
+import { storeToRefs } from 'pinia'
 
 export const useConnectors = defineStore('connectors', {
   state: () => {
     return {
-      ConnectorsList: []
+      connectorsList: []
     }
   },
   actions: {
     async loadAllConnectors () {
-      const { data: { connectors } } = await getAllConnectors()
-      // console.log(connectors)
-      this.ConnectorsList = connectors
+      const userStore = useUser()
+      const { userInfo } = storeToRefs(userStore)
+      const { data: { connectors } } = await getAllConnectors(userInfo.value.wx_id)
+      console.log(connectors)
+      this.connectorsList = connectors
     }
   },
   getters: {
     newFriends (state) {
-      return state.ConnectorsList.filter(friend => friend.isnew)
+      return state.connectorsList.filter(friend => friend)
     }
   }
 })

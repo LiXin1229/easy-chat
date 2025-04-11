@@ -1,17 +1,31 @@
 <script setup>
+import { useRouter} from 'vue-router'
+const router = useRouter()
 const { friend } = defineProps(['friend'])
+
+const handleClick = (wx_id, remark) => {
+  remark = remark || friend.nickname
+  router.push({
+    name: 'connectorDetail',
+    params: {
+      wx_id,
+      remark,
+      isfromNewfriend: 'true'
+    }
+  })
+}
 </script>
 
 <template>
-  <div class="newfriend-card">
+  <div class="newfriend-card" @click="handleClick(friend.wx_id, friend.remark)">
     <div class="profile">
-      <img :src="friend.profile_img" alt="">
+      <img :src="friend.avatar_url" alt="">
       <div>
         <div class="nickname">
           {{ friend.nickname }}
         </div>
         <div class="selfIntro">
-          {{ friend.selfIntro }}
+          我是{{ friend.remark || friend.nickname }}
         </div>
       </div>
     </div>

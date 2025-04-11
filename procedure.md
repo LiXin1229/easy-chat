@@ -490,6 +490,83 @@ const firstWord = pinyin(ele.nickname.charAt(0), {
 
 
 
+#### 联系人详情
+
+```
+// 从 ConnectList 跳转
+const handleCoClick = (connector) => {
+  selectedConnector.value = connector.wx_id
+  // 跳转到联系人详情页
+  router.push({
+    name: 'connectorDetail',
+    params: {
+      wx_id: connector.wx_id,
+      remark: connector.remark || connector.nickname,
+      isfromNewfriend: 'false'
+    }
+  })
+}
+
+// router.js
+{
+  path: 'connectorDetail/:wx_id/:remark/:isfromNewfriend',
+  name: 'connectorDetail',
+  component: ConnectorDetail
+}
+
+// connectorDetail
+const { wx_id, isfromNewfriend } = route.params
+
+// 联系人详情
+const detail = ref({})
+
+const getConnectorDetail = async (wx_id) => {
+  const { data } = await getConnectorDetailapi(wx_id)
+  detail.value = data.detail
+  // console.log(detail.value)
+}
+
+watch(() => route.params.wx_id, (newId) => {
+  // console.log(newId)
+  getConnectorDetail(newId)
+})
+
+onMounted(() => {
+  getConnectorDetail(wx_id)
+})
+```
+
+
+
+## Chat 聊天界面
+
+#### 会话列表跳转到聊天
+
+```
+// chatList.vue
+const gotoChat = (conversation_id) => {
+  router.push({
+    path: 'chat',
+    query: {
+      conversation_id
+    }
+  })
+}
+
+// chat.vue
+const route = useRoute()
+const conversation_id = ref('')
+
+watch(() => route.query.conversation_id, (newId) => {
+  console.log(newId)
+  conversation_id.value = newId
+},{
+  immediate: true
+})
+```
+
+
+
 ## 建立 ws 连接
 
 ```

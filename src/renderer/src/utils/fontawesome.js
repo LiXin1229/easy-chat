@@ -7,6 +7,8 @@ import { faUser as faUserReg } from '@fortawesome/free-regular-svg-icons'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { faUserGroup } from '@fortawesome/free-solid-svg-icons'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 
 // 将图标添加到库中
 library.add(
@@ -16,5 +18,7 @@ library.add(
   faUserReg,
   faMagnifyingGlass,
   faPlus,
-  faUserGroup
+  faUserGroup,
+  faArrowLeft,
+  faEllipsis
 )

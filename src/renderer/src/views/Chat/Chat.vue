@@ -1,5 +1,27 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const conversation_id = ref('')
+
+watch(() => route.query.conversation_id, (newId) => {
+  console.log(newId)
+  conversation_id.value = newId
+},{
+  immediate: true
+})
+
+const coversationInput = ref('')
+
+const sendMsg = () => {
+  // window.api.sendText(coversationInput.value)
+  window.api.sendText({
+    user_id: '_3kyuejia',
+    text: '你好'
+  })
+}
 </script>
 
 <template>
@@ -10,8 +32,10 @@ import TopTools from '../Layout/TopTools.vue'
       </TopTools>
     </div>
     <div class="content">
-
+      {{ conversation_id }}
     </div>
+    <input type="text" v-model="coversationInput">
+    <button @click="sendMsg">发送</button>
   </div>
 </template>
 

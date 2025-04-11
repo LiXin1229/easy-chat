@@ -58,6 +58,15 @@ const createWs = () => {
   }, 20000)
 }
 
+export const sendConversationText = (data) => {
+  if (wss && wss.readyState === 1) {
+    wss.send(data)
+    console.log('已发送数据到服务器:', data)
+  } else {
+    console.log('WebSocket 连接未就绪，无法发送数据')
+  }
+}
+
 export const closeWs = () => {
   needReconnect = false
   wss.close()

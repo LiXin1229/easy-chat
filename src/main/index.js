@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, ipcMain, Tray, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { initWs, closeWs } from './wsClient'
+import { initWs, closeWs, sendConversationText } from './wsClient'
 
 const login_width = 280
 const login_height = 310
@@ -92,6 +92,11 @@ const createWindow = () => {
   tray.on('click', () => { // 点击托盘图标重新显示窗口
     mainWindow.setSkipTaskbar(false)
     mainWindow.show()
+  })
+
+  // 发送消息
+  ipcMain.handle('send-msg', (event, text) => {
+    sendConversationText(JSON.stringify(text))
   })
 
   mainWindow.on('ready-to-show', () => {

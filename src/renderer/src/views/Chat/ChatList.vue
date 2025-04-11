@@ -1,10 +1,59 @@
 <script setup>
 import Search from '../Layout/Search.vue'
+import { useChat } from '../../stores/chat'
+import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const chatStore = useChat()
+
+// 聊天列表
+const { chatList } = storeToRefs(chatStore)
+
+const loadChatList = () => {
+  chatStore.setChatList()
+}
+
+const gotoChat = (conversation_id) => {
+  router.push({
+    path: 'chat',
+    query: {
+      conversation_id
+    }
+  })
+}
+
+onMounted(() => {
+  loadChatList()
+})
 </script>
 
 <template>
   <div class="chat-list">
     <Search />
+    <el-scrollbar height="calc(100vh - 60px)">
+      <div :class="['demo-item']"
+        v-for="chat in chatList"
+        :key="chat.conversation_id"
+        @click="gotoChat(chat.conversation_id)"
+      >
+        <div class="profile">
+          <img :src="chat.avatar_url" alt="">
+        </div>
+        <div class="baseInfo">
+          <div class="nickname">
+            {{ chat.nickname }}
+          </div>
+          <div class="lastmsg">
+            {{ chat.last_message_content || '你好' }}
+          </div>
+        </div>
+        <div class="last-time">
+          {{ chat.last_message_time || '17:53' }}
+        </div>
+      </div>
+    </el-scrollbar>
   </div>
 </template>
 
@@ -13,5 +62,49 @@ import Search from '../Layout/Search.vue'
   height: 100vh;
   width: 220px;
   background-color: rgb(231, 230, 230);
+
+  .demo-item {
+    display: flex;
+    justify-content: left;
+    position: relative;
+    height: 60px;
+    padding: 10px;
+    cursor: default;
+
+    &:hover:not(.selected) {
+      background-color: rgb(220, 218, 217);
+    }
+
+    .profile {
+      width: 40px;
+      height: 40px;
+
+      img {
+        width: 100%;
+      }
+    }
+
+    .baseInfo {
+      margin-left: 10px;
+
+      .nickname {
+        color: #333;
+      }
+
+      .lastmsg {
+        height: 18px;
+        line-height: 18px;
+        font-size: 13px;
+        color: var(--text1);
+      }
+    }
+
+    .last-time {
+      position: absolute;
+      right: 15px;
+      font-size: 12px;
+      color: var(--text1);
+    }
+  }
 }
 </style>

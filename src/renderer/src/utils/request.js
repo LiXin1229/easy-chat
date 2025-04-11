@@ -25,8 +25,8 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
   (config) => {
-    const UserStore = useUser()
-    const { getToken } = storeToRefs(UserStore)
+    const userStore = useUser()
+    const { getToken } = storeToRefs(userStore)
 
     // 添加 token
     const token = getToken.value

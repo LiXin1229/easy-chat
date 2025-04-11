@@ -9,7 +9,7 @@ const api = {
   checkMaximized: async () => await ipcRenderer.invoke('check-maximized'),
   checkMinimized: () => ipcRenderer.invoke('check-minimized'),
   checkTopUp: async () => await ipcRenderer.invoke('check-topUp'),
-  // initWs: () => ipcRenderer.invoke('init-ws')
+  sendText: (text) => ipcRenderer.invoke('send-msg', text)
 }
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程

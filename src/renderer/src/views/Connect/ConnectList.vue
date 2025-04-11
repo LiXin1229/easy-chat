@@ -7,7 +7,7 @@ import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
 
 const router = useRouter()
-const ConnectorsStore = useConnectors()
+const connectorsStore = useConnectors()
 
 // 选中的联系人
 const selectedConnector = ref()
@@ -20,21 +20,31 @@ const handleUnClick = (path) => {
 }
 
 const handleCoClick = (connector) => {
-  selectedConnector.value = connector.wxId
+  selectedConnector.value = connector.wx_id
+  // 跳转到联系人详情页
+  router.push({
+    name: 'connectorDetail',
+    params: {
+      wx_id: connector.wx_id,
+      remark: connector.remark || connector.nickname,
+      isfromNewfriend: 'false'
+    }
+  })
 }
 
 // 所有联系人
-const { ConnectorsList } = storeToRefs(ConnectorsStore)
+const { connectorsList } = storeToRefs(connectorsStore)
 
 // 按拼音处理联系人
 const pinyinConnectorsList = ref([])
 
-watch(ConnectorsList, () => {
-  // console.log(ConnectorsList.value)
+watch(connectorsList, () => {
+  // console.log(connectorsList.value)
   const pinyinList = []
 
-  ConnectorsList.value.forEach(ele => {
-    const firstWord = pinyin(ele.nickname.charAt(0), {
+  connectorsList.value.forEach(ele => {
+    const uname = ele.remark || ele.nickname
+    const firstWord = pinyin(uname.charAt(0), {
       pattern: 'first',  // 只要首字母
       toneType: 'none',  // 不带声调
       type: 'string'      // 返回数组格式
@@ -52,7 +62,7 @@ watch(ConnectorsList, () => {
   pinyinList.sort((a, b) => a - b) // 排序
 
   pinyinList.forEach(firstWord => {
-    const list = ConnectorsList.value.filter(p => p.firstWord === firstWord)
+    const list = connectorsList.value.filter(p => p.firstWord === firstWord)
     pinyinConnectorsList.value.push({
       firstWord,
       list
@@ -62,7 +72,7 @@ watch(ConnectorsList, () => {
 })
 
 onMounted(() => {
-  ConnectorsStore.loadAllConnectors()
+  connectorsStore.loadAllConnectors()
 })
 </script>
 
@@ -97,15 +107,15 @@ onMounted(() => {
         <div class="font-title">
           {{ pinyinList.firstWord }}
         </div>
-        <div :class="['demo-item', selectedConnector === connector.wxId && 'selected']"
+        <div :class="['demo-item', selectedConnector === connector.wx_id && 'selected']"
           v-for="connector in pinyinList.list"
           :key="connector.id"
           @click="handleCoClick(connector)">
           <div class="profile">
-            <img :src="connector.profile_img" alt="">
+            <img :src="connector.avatar_url" alt="">
           </div>
           <div class="item-name">
-            {{ connector.nickname }}
+            {{ connector.remark || connector.nickname }}
           </div>
         </div>
       </div>

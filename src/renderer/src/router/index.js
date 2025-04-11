@@ -7,7 +7,7 @@ import ChatIndex from '../views/Chat/Index.vue'
 import Chat from '../views/Chat/Chat.vue'
 
 import ConnectIndex from '../views/Connect/Index.vue'
-import Connect from '../views/Connect/Connector.vue'
+import ConnectorDetail from '../views/Connect/ConnectorDetail.vue'
 import NewFriends from '../views/Connect/NewFriends.vue'
 import OfficialAccount from '../views/Connect/OfficialAccount.vue'
 
@@ -46,8 +46,9 @@ const router = createRouter({
           component: ConnectIndex,
           children: [
             {
-              path: 'connect',
-              component: Connect
+              path: 'connectorDetail/:wx_id/:remark/:isfromNewfriend',
+              name: 'connectorDetail',
+              component: ConnectorDetail
             },
             {
               path: 'blank',

@@ -7,7 +7,7 @@ import { validateCheckCode, validatePassWord, validatePhone, validateWxId, valid
 import { useUser } from '../stores/user'
 
 const router = useRouter()
-const UserStore = useUser()
+const userStore = useUser()
 
 // 判断是否为登录状态
 let isLogin = ref(true)
@@ -50,7 +50,7 @@ const submitForm = (formEl, isLogin) => {
         password: ruleForm.passWord
       }
       const res = await loginAPI(params)
-      console.log(res)
+      // console.log(res)
       if (res.code === 200) {
         toLogin(res.data)
       }
@@ -76,7 +76,7 @@ const submitForm = (formEl, isLogin) => {
 // 跳转前的操作
 const toLogin = (data) => {
   console.log(data)
-  UserStore.setUserInfo(data)
+  userStore.setUserInfo(data)
 
   const config = {
     // token,
