@@ -1,4 +1,5 @@
 const websocket = require('ws')
+const handleMsg = require('../utils/handleMessage')
 
 const port = 9092
 const wss = new websocket.Server({
@@ -6,12 +7,14 @@ const wss = new websocket.Server({
 })
 
 // 存储所有连接的客户端
-const clients = new Set()
+const clients = new Map()
 
 module.exports.listen = () => {
-  wss.on('connection', (ws) => {
-    console.log('新的客户端连接')
-    clients.add(ws)
+  wss.on('connection', (ws, req) => {
+    const params = new URLSearchParams(req.url.split('?')[1])
+    const user_id = params.get('user_id')
+    console.log(`${user_id} 已连接`)
+    clients.set(user_id, ws)
 
     // 心跳检测变量
     let isAlive = true
@@ -29,26 +32,34 @@ module.exports.listen = () => {
 
     // 处理消息
     ws.on('message', (message) => {
-      console.log(`收到消息: ${message}`)
+      const data = JSON.parse(message)
+      // console.log(data)
+      if (data.type === 'message') {
+        handleMsg.setMsgtoDB(data, (res) => {
+          // 存入数据库后做些什么
+          if (res.code === 200) {
+            const receiver = clients.get(res.data.receiver_id)
+            receiver.send(JSON.stringify({
+              code: res.code,
+              message: res.message,
+              type: 'message',
+              data: res.data
+            }))
+          }
+        })
+      }
       
       // 处理心跳消息
-      if (message.toString() === 'heart beat') {
+      if (data.type === 'heart beat') {
         isAlive = true
         ws.send('heart beat ack')
         return
       }
-      
-      // 广播消息给所有客户端
-      clients.forEach(client => {
-        if (client !== ws && client.readyState === WebSocket.OPEN) {
-          client.send(`服务器转发: ${message}`)
-        }
-      })
     })
 
     // 处理关闭事件
     ws.on('close', () => {
-      console.log('客户端断开连接')
+      console.log(`${user_id} 断开连接`)
       clearInterval(heartbeatInterval)
       clients.delete(ws)
     })
@@ -57,8 +68,5 @@ module.exports.listen = () => {
     ws.on('error', (error) => {
       console.error('WebSocket错误:', error)
     })
-
-    // 发送欢迎消息
-    ws.send('欢迎连接到WebSocket服务器')
   })
 }

@@ -9,7 +9,7 @@ exports.getChatList = (req, res) => {
   db.query(getList, wx_id, async (err, results) => {
     if (err) return res.errHandle(err)
     
-    console.log(results)
+    // console.log(results)
 
     const chatList = []
     for (const conversation of results) {
