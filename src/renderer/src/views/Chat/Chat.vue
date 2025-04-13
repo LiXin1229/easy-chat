@@ -1,26 +1,86 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
-import { ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useUser } from '../../stores/user'
+import { useChat } from '../../stores/chat'
+import { useConnectors } from '../../stores/connect'
+import { storeToRefs } from 'pinia'
 
 const route = useRoute()
-const conversation_id = ref('')
+const chatStore = useChat()
+const userStore = useUser()
+const connectorsStore = useConnectors()
 
-watch(() => route.query.conversation_id, (newId) => {
-  console.log(newId)
-  conversation_id.value = newId
+const { sender_id } = storeToRefs(chatStore)
+const receiver_id = ref('')
+
+watch(() => route.query.receiver_id, (newId) => {
+  // console.log(newId)
+  receiver_id.value = newId
+
+  nextTick(() => {
+    loadContent()
+    loadRemark()
+  })
 },{
   immediate: true
+  // flush: 'pre'
 })
 
-const coversationInput = ref('')
+// 对方 remark
+const remark = ref('')
+const loadRemark = () => {
+  const receiver = connectorsStore.connectorsList.find(i => i.wx_id === receiver_id.value)
+  remark.value = receiver.remark || receiver.nickname
+}
 
-const sendMsg = () => {
-  // window.api.sendText(coversationInput.value)
-  window.api.sendText({
-    user_id: '_3kyuejia',
-    text: '你好'
+// 聊天内容
+const contentData = ref([])
+
+watch(() => contentData.value.length, () => {
+  nextTick(() => {
+    scrollToBottom()
   })
+})
+
+const loadContent = () => {
+  const res =  chatStore.chatContent.get(receiver_id.value)
+
+  // 给每条消息添加头像
+  res.forEach(ele => {
+    // console.log(ele)
+    if (ele.sender_id === sender_id.value) {
+      ele.avatar_url = userStore.userInfo.avatar_url
+    } else {
+      ele.avatar_url = connectorsStore.connectorsList.find(i => i.wx_id === ele.sender_id).avatar_url
+    }
+  })
+
+  contentData.value = res
+
+  console.log('contentData', res)
+}
+
+const coversationArea = ref('')
+
+// 发送消息
+const sendMsg = () => {
+  window.api.sendText({
+    sender_id: sender_id.value,
+    receiver_id: receiver_id.value,
+    type: 'message',
+    message_type: 'text',
+    content: coversationArea.value
+  })
+}
+
+// 滚动条
+const scrollbarRef = ref(null)
+
+const scrollToBottom = () => {
+  console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
 }
 </script>
 
@@ -28,14 +88,29 @@ const sendMsg = () => {
   <div class="chat">
     <div class="top drag">
       <TopTools>
-        <div class="title">标题</div>
+        <div class="title">{{ remark }}</div>
       </TopTools>
     </div>
     <div class="content">
-      {{ conversation_id }}
+      <el-scrollbar height="420px" ref="scrollbarRef">
+        <template v-for="item in contentData" :key="item.message_id" >
+          <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+            <div class="profile">
+              <img :src="item.avatar_url" alt="">
+            </div>
+            <div class="bubble">
+              {{ item.content }}
+            </div>
+          </div>
+        </template>
+
+      </el-scrollbar>
     </div>
-    <input type="text" v-model="coversationInput">
-    <button @click="sendMsg">发送</button>
+    <div class="text-area">
+      <textarea type="text" v-model="coversationArea"></textarea>
+      <button @click="sendMsg">发送</button>
+      <button @click="scrollToBottom ">滚动</button>
+    </div>
   </div>
 </template>
 
@@ -46,10 +121,118 @@ const sendMsg = () => {
   background-color: rgb(245, 245, 245);
 
   .top {
+    position: relative;
     height: 60px;
     border-bottom: 1px solid #dddd;
 
-    // .title {}
+    .title {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      font-size: 18px;
+      color: #111;
+    }
+  }
+
+  .content {
+    padding-left: 30px;
+    color: #111;
+    height: 420px;
+
+    .layer.left {
+      display: flex;
+      justify-content: left;
+      margin: 20px 0;
+
+      .profile {
+        width:  35px;
+        height: 35px;
+        margin-right: 10px;
+
+        img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .bubble {
+        position: relative;
+        max-width: 70%;
+        padding: 6px 5px 8px 7px;
+        border-radius: 5px;
+        word-wrap: break-word;
+        background-color: white;
+        align-self: flex-start;
+
+        &:hover {
+          background-color: rgb(235, 235, 235);
+
+          &::before {
+            border-left-color: rgb(235, 235, 235);
+          }
+        }
+      }
+
+      .bubble::before {
+        content: '';
+        position: absolute;
+        left: -5px;
+        top: 7px;
+        border: 7px solid transparent;
+        border-right-color: white;
+        border-left: 0;
+      }
+    }
+
+    .layer.right {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: right;
+      margin: 20px 0;
+
+      .profile {
+        width:  35px;
+        height: 35px;
+        margin: 0 30px 0 10px;
+
+        img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .bubble {
+        position: relative;
+        max-width: 70%;
+        padding: 6px 5px 8px 7px;
+        border-radius: 5px;
+        word-wrap: break-word;
+        background-color: rgb(149, 236, 105);
+        align-self: flex-start;
+
+        &:hover {
+          background-color: rgb(137, 217, 97);
+
+          &::before {
+            border-left-color: rgb(137, 217, 97);
+          }
+        }
+      }
+
+      .bubble::before {
+        content: '';
+        position: absolute;
+        right: -5px;
+        top: 7px;
+        border: 7px solid transparent;
+        border-left-color: rgb(149, 236, 105);
+        border-right: 0;
+      }
+    }
+  }
+
+  .text-area {
+    border-top: 1px solid #dddd;
   }
 }
 </style>

@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { initWs, closeWs, sendConversationText } from './wsClient'
+import { eventEmitter } from './wsClient'
 
 const login_width = 280
 const login_height = 310
@@ -39,7 +40,7 @@ const createWindow = () => {
     // TOTD 对登录数据的操作
 
     // 连接 ws
-    initWs()
+    initWs(config.user_id)
 
     mainWindow.setSize(config.screenWidth, config.screenHeight)
     mainWindow.setResizable(true)
@@ -96,7 +97,13 @@ const createWindow = () => {
 
   // 发送消息
   ipcMain.handle('send-msg', (event, text) => {
-    sendConversationText(JSON.stringify(text))
+    sendConversationText(text)
+  })
+
+  // 接收消息
+  eventEmitter.on('websocket-message', (message) => {
+    // console.log('Received WebSocket message:', message)
+    mainWindow.webContents.send('update-msg', message)
   })
 
   mainWindow.on('ready-to-show', () => {

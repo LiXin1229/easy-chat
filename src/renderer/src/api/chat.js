@@ -8,3 +8,13 @@ export const getChatList = (wx_id) => {
     }
   })
 }
+
+export const getContent = (sender_id, receiver_id) => {
+  return request({
+    url: '/chat/getContent',
+    params: {
+      sender_id,
+      receiver_id
+    }
+  })
+}

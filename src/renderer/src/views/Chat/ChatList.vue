@@ -1,30 +1,32 @@
 <script setup>
 import Search from '../Layout/Search.vue'
 import { useChat } from '../../stores/chat'
-import { storeToRefs } from 'pinia'
-import { onMounted } from 'vue'
+import { useConnectors } from '../../stores/connect'
+import { onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const chatStore = useChat()
+const connectorsStore = useConnectors()
 
 // 聊天列表
-const { chatList } = storeToRefs(chatStore)
+const chatList = computed(() => chatStore.chatList)
 
 const loadChatList = () => {
   chatStore.setChatList()
 }
 
-const gotoChat = (conversation_id) => {
+const gotoChat = (receiver_id) => {
   router.push({
     path: 'chat',
     query: {
-      conversation_id
+      receiver_id
     }
   })
 }
 
 onMounted(() => {
+  connectorsStore.loadAllConnectors()
   loadChatList()
 })
 </script>
@@ -36,14 +38,14 @@ onMounted(() => {
       <div :class="['demo-item']"
         v-for="chat in chatList"
         :key="chat.conversation_id"
-        @click="gotoChat(chat.conversation_id)"
+        @click="gotoChat(chat.receiver_id)"
       >
         <div class="profile">
           <img :src="chat.avatar_url" alt="">
         </div>
         <div class="baseInfo">
           <div class="nickname">
-            {{ chat.nickname }}
+            {{ chat.remark }}
           </div>
           <div class="lastmsg">
             {{ chat.last_message_content || '你好' }}

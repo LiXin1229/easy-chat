@@ -79,9 +79,7 @@ const toLogin = (data) => {
   userStore.setUserInfo(data)
 
   const config = {
-    // token,
-    // wxId,
-    // phone: ruleForm.phone,
+    user_id: data.wx_id,
     screenHeight: 640,
     screenWidth: 800
   }
