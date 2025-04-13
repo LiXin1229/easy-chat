@@ -9,4 +9,7 @@ router.use('/getChatList', chatHandle.getChatList)
 // 新建会话
 router.use('/setChat', chatHandle.setChat)
 
+// 获取聊天记录
+router.use('/getContent', chatHandle.getContent)
+
 module.exports = router

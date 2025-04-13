@@ -38,7 +38,17 @@ module.exports.listen = () => {
         handleMsg.setMsgtoDB(data, (res) => {
           // 存入数据库后做些什么
           if (res.code === 200) {
+            // 给信息发送者
+            ws.send(JSON.stringify({
+              code: res.code,
+              message: res.message,
+              type: 'message',
+              data: res.data
+            }))
+
+            // 给信息接收者
             const receiver = clients.get(res.data.receiver_id)
+            if (!receiver) return
             receiver.send(JSON.stringify({
               code: res.code,
               message: res.message,
@@ -52,7 +62,10 @@ module.exports.listen = () => {
       // 处理心跳消息
       if (data.type === 'heart beat') {
         isAlive = true
-        ws.send('heart beat ack')
+        ws.send(JSON.stringify({
+          code: 200,
+          type: 'heart beat ack'
+        }))
         return
       }
     })

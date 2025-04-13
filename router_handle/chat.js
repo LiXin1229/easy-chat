@@ -28,6 +28,8 @@ exports.getChatList = (req, res) => {
         nicknameRes.forEach(nick => {
           chatList.push({
             conversation_id: conversation.conversation_id,
+            sender_id: conversation.user1_id,
+            receiver_id: conversation.user2_id,
             nickname: nick.nickname,
             avatar_url: nick.avatar_url,
             last_message_id: conversation.last_message_id,
@@ -60,5 +62,36 @@ exports.setChat = (req, res) => {
     if (err) return res.errHandle(err)
     
     console.log(results)
+  })
+}
+
+// 获取聊天记录
+exports.getContent = (req, res) => {
+  const { sender_id, receiver_id } = req.query
+
+  const getContentItem = 'select * from easy_chat.messages where (sender_id = ? and receiver_id = ?) or (receiver_id = ? and sender_id = ?) order by created_at asc'
+  db.query(getContentItem, [ sender_id, receiver_id, sender_id, receiver_id ], (err, results) => {
+    if (err) return res.errHandle(err)
+    
+    // console.log(results)
+    const contents = []
+    results.forEach(ele => {
+      contents.push({
+        message_id: ele.message_id,
+        sender_id: ele.sender_id,
+        receiver_id: ele.receiver_id,
+        message_type: ele.message_type,
+        content: ele.content,
+        is_read: ele.is_read,
+        created_at: ele.created_at
+      })
+    })
+    res.send({
+      code: 200,
+      message: 'success',
+      data: {
+        contents
+      }
+    })
   })
 }
