@@ -1,13 +1,11 @@
 <script setup>
 import Search from '../Layout/Search.vue'
 import { useChat } from '../../stores/chat'
-import { useConnectors } from '../../stores/connect'
 import { onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const chatStore = useChat()
-const connectorsStore = useConnectors()
 
 // 聊天列表
 const chatList = computed(() => chatStore.chatList)
@@ -26,7 +24,6 @@ const gotoChat = (receiver_id) => {
 }
 
 onMounted(() => {
-  connectorsStore.loadAllConnectors()
   loadChatList()
 })
 </script>

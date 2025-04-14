@@ -227,6 +227,94 @@ export default function setupMock() {
 
 
 
+## 建立 ws 连接
+
+```
+const WebSocket = require('ws')
+
+let wss = null
+let ws_url = null
+let lockReconnect = false
+let needReconnect = null
+let maxReconnectTimes = null
+let reconnectTimes = 0
+
+export const initWs = (user_id) => {
+  // TODO
+  ws_url = process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:9092/api?user_id=' + user_id : 'http://127.0.0.1:9092/'
+  console.log(ws_url)
+  needReconnect = true
+  maxReconnectTimes = 5
+  reconnectTimes = 0
+  createWs()
+}
+
+const createWs = () => {
+  wss = new WebSocket(ws_url)
+
+  wss.onopen = () => {
+    console.log('客户端连接成功')
+    wss.send(JSON.stringify({
+      type: 'heart beat'
+    }))
+  }
+  wss.onmessage = (e) => {
+    const message = JSON.parse(e.data)
+    if (message.code !== 200) return
+    // console.log(message)
+  }
+  wss.onclode = () => {
+    console.log('关闭客户端，尝试重连')
+    reconnect()
+  }
+  wss.onerror = () => {
+    console.log('连接失败，尝试重连')
+    reconnect()
+  }
+  const reconnect = () => {
+    if (!needReconnect) return
+    if (wss !== null) wss.close()
+    if (lockReconnect) return
+    lockReconnect = true
+
+    if (reconnectTimes < maxReconnectTimes) {
+      console.log('第' + reconnectTimes + '次重连')
+      reconnectTimes++;
+      setTimeout(() => {
+        createWs()
+        lockReconnect = false
+      }, reconnectTimes * 1000)
+    } else {
+      console.log('连接超时')
+    }
+  }
+
+  setInterval(() => {
+    if (wss !== null && wss.readyState === 1) {
+      wss.send(JSON.stringify({
+        type: 'heart beat'
+      }))
+    }
+  }, 20000)
+}
+
+export const sendConversationText = (data) => {
+  if (wss && wss.readyState === 1) {
+    wss.send(JSON.stringify(data))
+    console.log('已发送数据到服务器:', data)
+  } else {
+    console.log('WebSocket 连接未就绪，无法发送数据')
+  }
+}
+
+export const closeWs = () => {
+  needReconnect = false
+  wss.close()
+}
+```
+
+
+
 ## Layout 框架
 
 #### 使用 fontawesome 图标库
@@ -538,7 +626,74 @@ onMounted(() => {
 
 
 
-## Chat 聊天界面
+## Chat 聊天
+
+#### 基本架构
+
+```
+-stores/chat.js
+    -state
+        sender_id: 发送者(本用户 id)
+        chatList: 会话列表
+        chatContent(Map): 聊天数据(对方 id, 聊天消息数组)
+    -actions
+        setChatList: 获取所有会话列表
+        setChatContent: 获取所有联系人的聊天数据存入 chatContent(Map)
+        
+-ChatList.vue
+    onMounted => chatStore.setChatList
+    点击头像(路由传对方 wx_id)跳转到聊天内容
+
+-Chat.js
+    watch => route.query.wx_id
+    		 nextTick => loadContent: 加载每条聊天数据 (通过 connectorsStore 加头像)
+    				    loadRemark: 获取对应 remark 作为标题
+```
+
+
+
+#### 实时通信
+
+```
+-Layout.vue
+    onMounted => connectorsStore.loadAllConnectors()
+  				router.push('/layout/chatIndex')
+  				window.api.updateText: 监听websocket实时发送的新聊天记录 (在Layout中防止重复监听)
+  				
+发送消息:
+	Chat.vue 触发主进程 ipcMain.handle('send-msg) -> 触发 wsClient 暴露的一个发送方法
+	
+接收消息:
+	ws.onmessage -> eventEmitter 发送到主进程 -> mainWindow.webContents.send('update-msg', message) -> Layout updateText -> 修改 chatContent(Map)
+```
+
+
+
+#### 事件发射器
+
+```
+// wsClient.js
+// 创建事件发射器
+export const eventEmitter = new EventEmitter()
+wss.onmessage = (e) => {
+    const message = JSON.parse(e.data)
+    if (message.code !== 200) return
+    // console.log(message)
+
+    // 实时获取新消息并通知主进程
+    if (message.type === 'message') {
+      eventEmitter.emit('websocket-message', message.data)
+    }
+  }
+
+// main.js
+// 接收消息
+  eventEmitter.on('websocket-message', (message) => {
+     mainWindow.webContents.send('update-msg', message)
+  })
+```
+
+
 
 #### 会话列表跳转到聊天
 
@@ -567,11 +722,33 @@ watch(() => route.query.conversation_id, (newId) => {
 
 
 
-## 建立 ws 连接
 
-```
-npm install ws
-```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

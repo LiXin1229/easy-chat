@@ -6,9 +6,9 @@ import { getChatList, getContent } from '../api/chat'
 export const useChat = defineStore('chat', {
   state: () => {
     return {
-      sender_id: '',
-      chatList: [],
-      chatContent: new Map()
+      sender_id: '', // 发送者 wx_id
+      chatList: [], // 会话列表
+      chatContent: new Map() // 和所有联系人的聊天数据
     }
   },
   actions: {
@@ -28,25 +28,6 @@ export const useChat = defineStore('chat', {
       })
       console.log(this.chatList)
       this.setChatContent()
-
-      // 监听 websocket 实时发送的新聊天记录
-      window.api.updateText(newMsg => {
-        // console.log('!!!', newMsg)
-        // 添加头像
-        if (newMsg.sender_id === this.sender_id) {
-          newMsg.avatar_url = userStore.userInfo.avatar_url
-        } else {
-          newMsg.avatar_url = connectorStore.connectorsList.find(i => i.wx_id === newMsg.sender_id).avatar_url
-        }
-
-        const receiverChatData = this.chatContent.get(newMsg.sender_id)
-        if (receiverChatData) {
-          receiverChatData.push(newMsg)
-        } else {
-          const senderChatData = this.chatContent.get(newMsg.receiver_id)
-          senderChatData.push(newMsg)
-        }
-      })
     },
     setChatContent () {
       this.chatList.forEach(async ele => {

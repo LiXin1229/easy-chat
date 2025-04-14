@@ -1,6 +1,6 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUser } from '../../stores/user'
 import { useChat } from '../../stores/chat'
@@ -38,10 +38,13 @@ const loadRemark = () => {
 // 聊天内容
 const contentData = ref([])
 
-watch(() => contentData.value.length, () => {
-  nextTick(() => {
-    scrollToBottom()
-  })
+watch(() => contentData.value.length, (newLength, oldLength = 0) => {
+  if (newLength > oldLength) {
+    // console.log('#', newLength, '$', oldLength)
+    nextTick(() => {
+      scrollToBottom()
+    })
+  }
 })
 
 const loadContent = () => {
@@ -79,7 +82,7 @@ const sendMsg = () => {
 const scrollbarRef = ref(null)
 
 const scrollToBottom = () => {
-  console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
   scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
 }
 </script>
