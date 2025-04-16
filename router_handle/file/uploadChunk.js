@@ -1,6 +1,6 @@
 const express = require('express')
 const multer = require('multer')
-const fs = require('fs')
+// const fs = require('fs')
 const router = express.Router()
 const path = require('path')
 
@@ -26,7 +26,7 @@ const chunkUpload = multer({
 
 router.post('/', chunkUpload.single('file'), (req, res) => {
   const { chunkIndex, uploadId } = req.query
-  console.log(req.query)
+  // console.log(req.query)
 
   res.send({
     code: 200,

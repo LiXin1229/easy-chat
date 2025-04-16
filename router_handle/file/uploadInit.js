@@ -15,8 +15,10 @@ exports.uploadInit = (req, res) => {
   // console.log(req.query)
   const { fileName, fileHash, fileSize, chunkSize, totalChunks } = req.query
 
-  // 生成唯一上传ID
-  const uploadId = crypto.randomBytes(16).toString('hex')
+  // console.log(fileHash)
+
+  // 文件 hash 作为唯一上传ID
+  const uploadId = fileHash
 
   // 创建临时目录
   const tempDir = path.join(TEMP_DIR, uploadId)
