@@ -1,7 +1,9 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
+import Spark from 'spark-md5'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import Card from '../../components/Card.vue'
 import { useUser } from '../../stores/user'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
@@ -15,18 +17,6 @@ const connectorsStore = useConnectors()
 const { sender_id } = storeToRefs(chatStore)
 const receiver_id = ref('')
 
-watch(() => route.query.receiver_id, (newId) => {
-  // console.log(newId)
-  receiver_id.value = newId
-
-  nextTick(() => {
-    loadContent()
-    loadRemark()
-  })
-},{
-  immediate: true
-  // flush: 'pre'
-})
 
 // 对方 remark
 const remark = ref('')
@@ -65,6 +55,17 @@ const loadContent = () => {
   console.log('contentData', res)
 }
 
+watch(() => route.query.receiver_id, (newId) => {
+  // console.log(newId)
+  receiver_id.value = newId
+
+  loadContent()
+  loadRemark()
+},{
+  immediate: true
+  // flush: 'pre'
+})
+
 const coversationArea = ref('')
 
 // 发送消息
@@ -84,6 +85,77 @@ const scrollbarRef = ref(null)
 const scrollToBottom = () => {
   // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
   scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
+}
+
+let showCard = ref(false)
+const fileList = ref([])
+
+const openFolder = (e) => {
+  fileList.value = e.target.files
+  // console.log(fileList.value)
+
+  if (fileList.value.length > 9) {
+    console.log('不能大于9个')
+    return
+  }
+
+  showCard.value = true
+  lastModifiedList.value.length = 0
+}
+
+const closeCard = (msg) => {
+  showCard.value = msg
+}
+
+const lastModifiedList = ref([])
+const removeFile = (lastModified) => {
+  console.log(lastModified)
+  lastModifiedList.value.push(lastModified)
+}
+
+const sendFiles = () => {
+  for (let file of fileList.value) {
+    if (!lastModifiedList.value.includes(file.lastModified)) {
+      console.log('@@@', file.lastModified)
+      uploadFile(file)
+    }
+  }
+}
+
+const uploadFile = async (file) => {
+  const chunkSize = 5 * 1024 * 1024
+  const fileSize = file.size
+  const fileName = file.name
+  const chunks = Math.ceil(fileSize / chunkSize)
+  let fileHash = ''
+  let chunkSlices = []
+  let currentChunk = 0
+  let uploadedChunks = new Set()
+  let uploadId = ''
+
+  // console.log(file)
+  // 进行切片
+  for (let i = 0; i < chunks; i++) {
+    chunkSlices.push(file.slice(i * chunkSize, (i + 1) * chunkSize))
+  }
+
+  // 计算文件哈希
+  try {
+    const spark = new Spark.ArrayBuffer()
+    for (let chunk of chunkSlices) {
+      const arrayBuffer = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsArrayBuffer(chunk)
+        reader.onload = (e) => resolve(e.target.result)
+        reader.onerror = (err) => reject(err)
+      })
+      spark.append(arrayBuffer)
+    }
+    fileHash = spark.end()
+    console.log(fileHash)
+  } catch (err) {
+    console.log(err)
+  }
 }
 </script>
 
@@ -113,7 +185,13 @@ const scrollToBottom = () => {
       <textarea type="text" v-model="coversationArea"></textarea>
       <button @click="sendMsg">发送</button>
       <button @click="scrollToBottom ">滚动</button>
+      <label for="file-input" style="margin-left: 10px;">
+        <font-awesome-icon :icon="['far', 'folder-closed']" />
+      </label>
+      <input type="file" id="file-input" @change="openFolder" multiple>
     </div>
+
+    <Card :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
   </div>
 </template>
 
@@ -236,6 +314,10 @@ const scrollToBottom = () => {
 
   .text-area {
     border-top: 1px solid #dddd;
+
+    input[type="file"] {
+      display: none;
+    }
   }
 }
 </style>
