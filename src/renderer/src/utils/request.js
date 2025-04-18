@@ -3,10 +3,6 @@ import { ElLoading, ElMessage } from 'element-plus'
 import { useUser } from '../stores/user'
 import { storeToRefs } from 'pinia'
 
-const contentTypeForm = 'application/x-www-form-urlencoded;charset=UTF-8'
-const contentTypeJson = 'application/json'
-const contentTypeFile = 'multipart/form-data'
-
 const customConfig = {
   showLoading: false,
   loading: null
@@ -102,33 +98,14 @@ instance.interceptors.response.use(
 )
 
 // 请求函数
-const request = ({ url, params = {}, dataType = 'form', showLoading = false, method = 'post' }) => {
+const request = ({ url, params = {}, dataType = 'form', showLoading = false, method = 'post', data = {} }) => {
   customConfig.showLoading = showLoading
-  // 确定 Content-Type 并处理参数
-  let contentType = contentTypeForm
-  if (dataType === 'json') {
-    contentType = contentTypeJson
-  } else if (dataType === 'file') {
-    contentType = contentTypeFile
-    const formData = new FormData()
-    for (const key in params) {
-      formData.append(key, params[key])
-    }
-    // 把 params 转换为 FormData 对象
-    params = formData
-  }
-  // console.log(contentType)
-  // console.log(params)
-
-  // instance.defaults.headers['Content-Type'] = contentType
-  instance.defaults.headers = {
-    'Content-Type': contentType
-  }
 
   const config = {
     url,
     method,
-    params
+    params,
+    data
   }
 
   return instance(config).catch((error) => {

@@ -1,18 +1,16 @@
 <script setup>
-import { ref, watchEffect } from 'vue'
+import { ref, watch, watchEffect } from 'vue'
 
-const { showCard } = defineProps(['fileList', 'showCard'])
+const { fileList, showCard, alreadyFileIndex } = defineProps(['fileList', 'showCard', 'alreadyFileIndex'])
 
 let centerDialogVisible = ref(false)
-
-watchEffect(() => {
-  centerDialogVisible.value = showCard ? true : false
-})
+let removedList = ref([]) // 删除的文件
 
 const emits = defineEmits(['closeCard', 'removeFile', 'sendFiles'])
 
-const remove = (lastModified) => {
-  emits('removeFile', lastModified)
+const remove = (fileHash) => {
+  removedList.value.push(fileHash)
+  emits('removeFile', fileHash)
 }
 
 const submit = () => {
@@ -22,16 +20,27 @@ const submit = () => {
 
 const close = () => {
   centerDialogVisible.value = false
-  emits('closeCard', false)
+  removedList.value = []
+  emits('closeCard')
 }
+
+watchEffect(() => {
+  centerDialogVisible.value = showCard ? true : false
+  if (removedList.value.length === fileList.length) close()
+})
 </script>
 
 <template>
   <div class="card">
     <el-dialog v-model="centerDialogVisible" title="Warning" width="500" center :before-close="close">
       <span>
-        <div v-for="file in fileList" :key="file.lastModified" @click="remove(file.lastModified)">
-          {{ file.name }}
+        <div v-for="(file, index) in fileList" :key="index">
+          <div v-if="!removedList.includes(index)" @click="remove(index)">
+            {{ file.name }}
+          </div>
+          <div>
+            {{ file.size }}
+          </div>
         </div>
       </span>
       <template #footer>
