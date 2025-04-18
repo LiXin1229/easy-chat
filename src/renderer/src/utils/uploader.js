@@ -1,5 +1,4 @@
 import request from './request'
-import Spark from 'spark-md5'
 
 export default class Uploader {
   constructor (file) {
@@ -11,37 +10,44 @@ export default class Uploader {
     this.chunks = Math.ceil(this.fileSize / this.chunkSize)
     this.chunkSlices = []
     this.uploadId = ''
-    this.uploadedChunks = new Set()
+    this.uploadedChunks = null
   }
 
   sliceChunks () {
-    for (let j = 0; j < this.chunks; j++) {
-      this.chunkSlices.push(this.file.slice(j * this.chunkSize, (j + 1) * this.chunkSize))
-    }
+    this.chunkSlices = Array.from({ length: this.chunks }, (_, i) =>
+      this.file.slice(i * this.chunkSize, (i + 1) * this.chunkSize)
+    )
   }
 
-  async caculHash () {
-    try {
-      const spark = new Spark.ArrayBuffer()
-      for (let chunk of this.chunkSlices) {
-        const arrayBuffer = await new Promise((resolve, reject) => {
-          const reader = new FileReader()
-          reader.readAsArrayBuffer(chunk)
-          reader.onload = (e) => resolve(e.target.result)
-          reader.onerror = (err) => reject(err)
-        })
-        spark.append(arrayBuffer)
-      }
-      const fileHash = spark.end()
-      this.fileHash = fileHash
-      console.log('获取 hash: ', fileHash)
-    } catch (err) {
-      console.log(err)
-    }
+  async calculHash () {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker('http://localhost:5173/calculHash.js')
+
+      worker.postMessage({
+        chunkSlices: this.chunkSlices
+      })
+
+      worker.addEventListener('message', e => {
+        const hash = e.data
+        worker.terminate() // 计算完成后终止Worker
+        resolve(hash)
+      })
+
+      worker.addEventListener('error', err => {
+        worker.terminate()
+        reject(err)
+      })
+    })
   }
 
   async initUpload () {
-    await this.caculHash()
+    const hash = await this.calculHash()
+    // console.log('hash: ', hash)
+    this.fileHash = hash
+
+    if (!this.fileHash) {
+      throw new Error('没有 hash')
+    }
     const { data } = await request({
       url: '/file/upload/init',
       method: 'POST',
@@ -49,9 +55,9 @@ export default class Uploader {
         fileHash: this.fileHash
       }
     })
-    // console.log(data)
+    console.log('initUpload', data)
     this.uploadId = data.uploadId
-    this.uploadedChunks.add(data.uploadedChunks)
+    data.uploadedChunks && (this.uploadedChunks = new Set(data.uploadedChunks))
   }
 
   // 上传单个分片
@@ -81,7 +87,7 @@ export default class Uploader {
     })
   }
 
-  async copleteUpload () {
+  async completeUpload () {
     return new Promise((reslove, reject) => {
       request({
         url: '/file/upload/complete',
@@ -115,7 +121,7 @@ export default class Uploader {
 
         // 全部完成
         if (currentIndex >= this.chunks && activeUploads <= 0) {
-          this.copleteUpload().then(resolve).catch(reject)
+          this.completeUpload().then(resolve).catch(reject)
           return
         }
 

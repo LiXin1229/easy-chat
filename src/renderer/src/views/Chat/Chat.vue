@@ -1,6 +1,7 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Spark from 'spark-md5'
+import Uploader from '../../utils/uploader'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Card from '../../components/Card.vue'
@@ -90,71 +91,38 @@ const scrollToBottom = () => {
 let showCard = ref(false)
 const fileList = ref([])
 
-const openFolder = (e) => {
+const openFolder = async (e) => {
   fileList.value = e.target.files
-  // console.log(fileList.value)
 
   if (fileList.value.length > 9) {
     console.log('不能大于9个')
     return
   }
 
+  // console.log(fileList.value)
   showCard.value = true
-  lastModifiedList.value.length = 0
+  removedList.value.length = 0
 }
 
-const closeCard = (msg) => {
-  showCard.value = msg
+// 删除一些文件
+const removedList = ref([])
+const removeFile = (index) => {
+  console.log(index)
+  removedList.value.push(index)
 }
 
-const lastModifiedList = ref([])
-const removeFile = (lastModified) => {
-  console.log(lastModified)
-  lastModifiedList.value.push(lastModified)
-}
-
+// 上传文件
 const sendFiles = () => {
-  for (let file of fileList.value) {
-    if (!lastModifiedList.value.includes(file.lastModified)) {
-      console.log('@@@', file.lastModified)
-      uploadFile(file)
-    }
-  }
-}
+  for (let i = 0; i < fileList.value.length; i++) {
+    if (!removedList.value.includes(i)) {
 
-const uploadFile = async (file) => {
-  const chunkSize = 5 * 1024 * 1024
-  const fileSize = file.size
-  const fileName = file.name
-  const chunks = Math.ceil(fileSize / chunkSize)
-  let fileHash = ''
-  let chunkSlices = []
-  let currentChunk = 0
-  let uploadedChunks = new Set()
-  let uploadId = ''
-
-  // console.log(file)
-  // 进行切片
-  for (let i = 0; i < chunks; i++) {
-    chunkSlices.push(file.slice(i * chunkSize, (i + 1) * chunkSize))
-  }
-
-  // 计算文件哈希
-  try {
-    const spark = new Spark.ArrayBuffer()
-    for (let chunk of chunkSlices) {
-      const arrayBuffer = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.readAsArrayBuffer(chunk)
-        reader.onload = (e) => resolve(e.target.result)
-        reader.onerror = (err) => reject(err)
+      const uploader = new Uploader(fileList.value[i])
+      uploader.startLoad().then(res => {
+        console.log('completeUpload: ', res)
+      }).catch(err => {
+        console.log(err)
       })
-      spark.append(arrayBuffer)
     }
-    fileHash = spark.end()
-    console.log(fileHash)
-  } catch (err) {
-    console.log(err)
   }
 }
 </script>
@@ -189,9 +157,10 @@ const uploadFile = async (file) => {
         <font-awesome-icon :icon="['far', 'folder-closed']" />
       </label>
       <input type="file" id="file-input" @change="openFolder" multiple>
+      <!-- <button @click="sendToworker">worker</button> -->
     </div>
 
-    <Card :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
+    <Card :fileList="fileList" :showCard="showCard" @closeCard="() => showCard = false" @removeFile="removeFile" @sendFiles="sendFiles" />
   </div>
 </template>
 
