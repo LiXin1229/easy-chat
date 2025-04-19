@@ -61,6 +61,7 @@ instance.interceptors.response.use(
       customConfig.loading.close() // 如果有 loading, 则关闭
     }
     if (response.data instanceof Blob) {
+      // console.log('response: ', response)
       return response
     }
     if (response.data.code !== 200) {

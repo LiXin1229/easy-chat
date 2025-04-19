@@ -30,7 +30,7 @@ const contentData = ref([])
 
 watch(() => contentData.value.length, (newLength, oldLength = 0) => {
   if (newLength > oldLength) {
-    // console.log('#', newLength, '$', oldLength)
+    console.log('#', newLength, '$', oldLength)
     nextTick(() => {
       scrollToBottom()
     })
