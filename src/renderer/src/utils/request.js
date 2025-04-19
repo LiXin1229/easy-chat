@@ -60,7 +60,9 @@ instance.interceptors.response.use(
     if (customConfig.loading) {
       customConfig.loading.close() // 如果有 loading, 则关闭
     }
-    // console.log(response)
+    if (response.data instanceof Blob) {
+      return response
+    }
     if (response.data.code !== 200) {
       ElMessage({
         message: response.data.data.message,
@@ -98,14 +100,15 @@ instance.interceptors.response.use(
 )
 
 // 请求函数
-const request = ({ url, params = {}, dataType = 'form', showLoading = false, method = 'post', data = {} }) => {
+const request = ({ url, params = {}, showLoading = false, method = 'post', data = {}, responseType = 'json' }) => {
   customConfig.showLoading = showLoading
 
   const config = {
     url,
     method,
     params,
-    data
+    data,
+    responseType
   }
 
   return instance(config).catch((error) => {

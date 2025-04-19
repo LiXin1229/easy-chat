@@ -1,6 +1,5 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
-import Spark from 'spark-md5'
 import Uploader from '../../utils/uploader'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -9,6 +8,7 @@ import { useUser } from '../../stores/user'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
+import request from '../../utils/request'
 
 const route = useRoute()
 const chatStore = useChat()
@@ -17,7 +17,6 @@ const connectorsStore = useConnectors()
 
 const { sender_id } = storeToRefs(chatStore)
 const receiver_id = ref('')
-
 
 // 对方 remark
 const remark = ref('')
@@ -38,18 +37,33 @@ watch(() => contentData.value.length, (newLength, oldLength = 0) => {
   }
 })
 
-const loadContent = () => {
+const loadContent = async () => {
   const res =  chatStore.chatContent.get(receiver_id.value)
 
-  // 给每条消息添加头像
-  res.forEach(ele => {
+  for (let ele of res) {
     // console.log(ele)
+    // 给每条消息添加头像
     if (ele.sender_id === sender_id.value) {
       ele.avatar_url = userStore.userInfo.avatar_url
     } else {
       ele.avatar_url = connectorsStore.connectorsList.find(i => i.wx_id === ele.sender_id).avatar_url
     }
-  })
+
+    // 获取缩略图
+    if (ele.message_type === 2 || ele.message_type === 4) {
+      const { data } = await request({
+        url: '/file/download/file',
+        method: 'GET',
+        params: {
+          message_id: ele.message_id
+        },
+        responseType: 'blob'
+      })
+      // console.log('data: ', data)
+      const _url = URL.createObjectURL(data)
+      ele.img_url = _url
+    }
+  }
 
   contentData.value = res
 
@@ -90,6 +104,7 @@ const scrollToBottom = () => {
 
 let showCard = ref(false)
 const fileList = ref([])
+const fileInputRef = ref(null)
 
 const openFolder = async (e) => {
   fileList.value = e.target.files
@@ -99,7 +114,7 @@ const openFolder = async (e) => {
     return
   }
 
-  // console.log(fileList.value)
+  // console.log(fileList.value[0])
   showCard.value = true
   removedList.value.length = 0
 }
@@ -116,7 +131,9 @@ const sendFiles = () => {
   for (let i = 0; i < fileList.value.length; i++) {
     if (!removedList.value.includes(i)) {
 
-      const uploader = new Uploader(fileList.value[i])
+      const sender = sender_id.value
+      const receiver = receiver_id.value
+      const uploader = new Uploader(fileList.value[i], sender, receiver)
       uploader.startLoad().then(res => {
         console.log('completeUpload: ', res)
       }).catch(err => {
@@ -124,6 +141,17 @@ const sendFiles = () => {
       })
     }
   }
+}
+
+const closeCard = () => {
+  showCard.value = false
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
+}
+
+const download = () => {
+
 }
 </script>
 
@@ -137,16 +165,37 @@ const sendFiles = () => {
     <div class="content">
       <el-scrollbar height="420px" ref="scrollbarRef">
         <template v-for="item in contentData" :key="item.message_id" >
-          <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
-            <div class="profile">
-              <img :src="item.avatar_url" alt="">
+          <template v-if="item.message_type === 1">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="">
+              </div>
+              <div class="bubble">
+                {{ item.content }}
+              </div>
             </div>
-            <div class="bubble">
-              {{ item.content }}
+          </template>
+          <template v-if="item.message_type === 2">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="">
+              </div>
+              <div class="image">
+                <img :src="item.img_url" alt="" style="width: 100px; height: 75px;">
+              </div>
             </div>
-          </div>
+          </template>
+          <template v-if="item.message_type === 4">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="">
+              </div>
+              <div class="video">
+                <video :src="item.img_url" style="width: 100px; height: 75px;"></video>
+              </div>
+            </div>
+          </template>
         </template>
-
       </el-scrollbar>
     </div>
     <div class="text-area">
@@ -156,11 +205,11 @@ const sendFiles = () => {
       <label for="file-input" style="margin-left: 10px;">
         <font-awesome-icon :icon="['far', 'folder-closed']" />
       </label>
-      <input type="file" id="file-input" @change="openFolder" multiple>
-      <!-- <button @click="sendToworker">worker</button> -->
+      <input ref="fileInputRef" type="file" id="file-input" @change="openFolder" multiple>
+      <button @click="download">下载</button>
     </div>
 
-    <Card :fileList="fileList" :showCard="showCard" @closeCard="() => showCard = false" @removeFile="removeFile" @sendFiles="sendFiles" />
+    <Card :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
   </div>
 </template>
 

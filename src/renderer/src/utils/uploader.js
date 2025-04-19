@@ -1,10 +1,13 @@
 import request from './request'
 
 export default class Uploader {
-  constructor (file) {
+  constructor (file, sender_id, receiver_id) {
+    this.sender_id = sender_id
+    this.receiver_id = receiver_id
     this.file = file
     this.fileSize = file.size
     this.fileName = file.name
+    this.fileType = file.type
     this.fileHash = ''
     this.chunkSize = 5 * 1024 * 1024
     this.chunks = Math.ceil(this.fileSize / this.chunkSize)
@@ -46,7 +49,7 @@ export default class Uploader {
     this.fileHash = hash
 
     if (!this.fileHash) {
-      throw new Error('没有 hash')
+      throw new Error('缺少 hash')
     }
     const { data } = await request({
       url: '/file/upload/init',
@@ -93,8 +96,11 @@ export default class Uploader {
         url: '/file/upload/complete',
         post: 'POST',
         params: {
+          sender_id: this.sender_id,
+          receiver_id: this.receiver_id,
           uploadId: this.uploadId,
-          fileName: this.fileName
+          fileName: this.fileName,
+          fileType: this.fileType
         }
       }).then(res => {
         reslove(res)

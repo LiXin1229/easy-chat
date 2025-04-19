@@ -23,7 +23,9 @@ const createWindow = () => {
     icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      // webSecurity: false, // 仅开发环境使用
+      // allowRunningInsecureContent: true
     }
   })
 
