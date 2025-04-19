@@ -9,7 +9,7 @@ const wss = new websocket.Server({
 // 存储所有连接的客户端
 const clients = new Map()
 
-module.exports.listen = () => {
+const listen = () => {
   wss.on('connection', (ws, req) => {
     const params = new URLSearchParams(req.url.split('?')[1])
     const user_id = params.get('user_id')
@@ -82,4 +82,9 @@ module.exports.listen = () => {
       console.error('WebSocket错误:', error)
     })
   })
+}
+
+module.exports = {
+  listen,
+  clients
 }

@@ -1,3 +1,5 @@
+const fs = require('fs')
+const path = require('path')
 const db = require('../db')
 
 // 获取会话列表
@@ -72,20 +74,33 @@ exports.getContent = (req, res) => {
   const getContentItem = 'select * from easy_chat.messages where (sender_id = ? and receiver_id = ?) or (receiver_id = ? and sender_id = ?) order by created_at asc'
   db.query(getContentItem, [ sender_id, receiver_id, sender_id, receiver_id ], (err, results) => {
     if (err) return res.errHandle(err)
-    
+
     // console.log(results)
     const contents = []
     results.forEach(ele => {
-      contents.push({
-        message_id: ele.message_id,
-        sender_id: ele.sender_id,
-        receiver_id: ele.receiver_id,
-        message_type: ele.message_type,
-        content: ele.content,
-        is_read: ele.is_read,
-        created_at: ele.created_at
-      })
+      if (ele.message_type === 1) {
+        contents.push({
+          message_id: ele.message_id,
+          sender_id: ele.sender_id,
+          receiver_id: ele.receiver_id,
+          message_type: ele.message_type,
+          content: ele.content,
+          is_read: ele.is_read,
+          created_at: ele.created_at
+        })
+      } else if (ele.message_type === 2 || ele.message_type === 4) {
+        contents.push({
+          message_id: ele.message_id,
+          sender_id: ele.sender_id,
+          receiver_id: ele.receiver_id,
+          message_type: ele.message_type,
+          content: ele.message_id,
+          is_read: ele.is_read,
+          created_at: ele.created_at
+        })
+      }
     })
+
     res.send({
       code: 200,
       message: 'success',

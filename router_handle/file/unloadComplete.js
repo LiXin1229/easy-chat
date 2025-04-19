@@ -1,15 +1,23 @@
 const express = require('express')
 const fs = require('fs')
+const { clients } = require('../../service/websocket_service')
+const db = require('../../db')
+const ffmpeg = require('fluent-ffmpeg')
+const ffmpegPath = require('ffmpeg-static')
+const ffprobeStatic = require('ffprobe-static');
 const crypto = require('crypto')
 const path = require('path')
 const router = express.Router()
+
+ffmpeg.setFfmpegPath(ffmpegPath)
+ffmpeg.setFfprobePath(ffprobeStatic.path);
 
 const TEMP_DIR = path.join(__dirname, 'temp')
 const UPLOAD_DIR = path.join(__dirname, 'uploads')
 
 router.post('/', async (req, res) => {
-  const { uploadId, fileName } = req.query
-  console.log(uploadId)
+  const { uploadId, fileName, fileType, sender_id, receiver_id } = req.query
+  // console.log(req.query)
 
   try {
     const tempDir = path.join(TEMP_DIR, uploadId)
@@ -24,7 +32,7 @@ router.post('/', async (req, res) => {
     // 合并文件
     const finalFileName = `${uploadId}-${Date.now()}${path.extname(fileName)}`
     const finalPath = path.join(UPLOAD_DIR, finalFileName)
-    
+
     const resultHash = await mergeChunks({
       chunkDir,
       finalPath,
@@ -34,17 +42,100 @@ router.post('/', async (req, res) => {
       originalFileName: fileName
     })
 
-    console.log('resultHash: ', resultHash)
+    // console.log('resultHash: ', resultHash)
 
     if (resultHash === uploadId) {
-      res.send({
-        code: 200,
-        message: 'success',
-        data: {
-          url: `/uploads/${finalFileName}`,
-          fileName: finalFileName,
-          fileSize: fs.statSync(finalPath).size
+      const _type = (fileType.split('/'))[0]
+      // console.log(_type)
+
+      const min_name = 'min_' + finalFileName
+      let message_type = 5 // 文件
+
+      if (_type === 'video') {
+        message_type = 4 // 视频
+        // 生成缩略图
+        ffmpeg(finalPath)
+        .screenshots({
+          timestamps: ['1%'],
+          filename: min_name,
+          folder: UPLOAD_DIR,
+          size: '320x?'
+        })
+        .on('end', () => console.log('视频缩略图生成完成'))
+        .on('error', err => console.error('错误:', err))
+      } else if (_type === 'image') {
+        message_type = 2 // 图片
+
+        ffmpeg(finalPath)
+        .size('320x?')
+        .output(path.join(UPLOAD_DIR, min_name))
+        .on('end', () => console.log('图片缩略图生成完成'))
+        .on('error', err => console.error('错误:', err))
+        .run()
+      }
+      
+      const setData = 'insert into easy_chat.messages set ?'
+      db.query(setData, { sender_id, receiver_id, message_type, content: finalFileName }, (err, result) => {
+        if (err) res.errHandle(err)
+
+        const sendMessageToUser = (sender_id) => {
+          const sender = clients.get(sender_id)
+          const receiver = clients.get(receiver_id)
+          // console.log(sender)
+          const message = {
+            code: 200,
+            message: 'success',
+            type: 'message',
+            data: {
+              message_id: result.insertId,
+              sender_id,
+              receiver_id,
+              message_type,
+              content: result.insertId,
+              is_read: 0
+            }
+          }
+          if (sender) {
+            try {
+              sender.send(JSON.stringify(message))
+              receiver.send(JSON.stringify(message))
+            } catch (error) {
+              console.error(`发送消息给用户 ${sender_id} 时出错:`, error)
+              console.error(`发送消息给用户 ${receiver_id} 时出错:`, error)
+            }
+          } else {
+            console.log(`用户 ${sender_id} 未连接`)
+          }
         }
+
+        // 延时通知用户
+        setTimeout(() => {
+          sendMessageToUser(sender_id)
+        }, 2000)
+
+        res.send({
+          code: 200,
+          message: 'success',
+          data: {
+            message_id: result.insertId,
+            sender_id,
+            receiver_id,
+            message_type,
+            content: result.insertId,
+            is_read: 0
+          }
+        })
+
+        // const giveMinimg = () => {
+        //   const selectImg = 'select content from easy_chat.messages where message_id = ?'
+        //   db.query(selectImg, result.insertId, (error, data) => {
+        //     if (err) {
+        //       giveMinimg()
+        //     }
+        //     sendMessageToUser(sender_id)
+        //   })
+        // }
+        // giveMinimg()
       })
     } else {
       res.send({

@@ -1,6 +1,7 @@
+const express = require('express')
+const router = express.Router()
 const fs = require('fs')
 const path = require('path')
-const crypto = require('crypto')
 
 // 临时分片存储目录
 const TEMP_DIR = path.join(__dirname, 'temp')
@@ -10,10 +11,8 @@ const UPLOAD_DIR = path.join(__dirname, 'uploads')
 if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR);
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR);
 
-exports.uploadInit = (req, res) => {
-  // console.log(__dirname)
-  // console.log(req.query)
-  const { fileName, fileHash, fileSize, chunkSize, totalChunks } = req.query
+router.post('/', (req, res) => {
+  const { fileHash } = req.query
 
   // console.log(fileHash)
 
@@ -42,9 +41,9 @@ exports.uploadInit = (req, res) => {
     message: 'success',
     data: {
       uploadId,
-      uploadedChunks,
-      // chunkSize: parseInt(chunkSize),
-      // totalChunks: Math.ceil(fileSize / chunkSize)
+      uploadedChunks
     }
   })
-}
+})
+
+module.exports = router
