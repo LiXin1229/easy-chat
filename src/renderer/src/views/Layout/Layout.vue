@@ -25,13 +25,11 @@ onMounted(() => {
       newMsg.avatar_url = connectorsStore.connectorsList.find(i => i.wx_id === newMsg.sender_id).avatar_url
     }
 
-    const receiverChatData = chatStore.chatContent.get(newMsg.sender_id)
-    if (receiverChatData) {
-      receiverChatData.push(newMsg)
-    } else {
-      const senderChatData = chatStore.chatContent.get(newMsg.receiver_id)
-      senderChatData.push(newMsg)
-    }
+    // setTimeout(() => {
+    //   chatStore.addMessage(newMsg.receiver_id, newMsg, newMsg.sender_id)
+    // }, 5000)
+
+    chatStore.addMessage(newMsg.receiver_id, newMsg, newMsg.sender_id)
   })
 })
 </script>

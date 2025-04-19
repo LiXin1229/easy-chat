@@ -1,18 +1,16 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
-import { nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { nextTick, ref, watch, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Card from '../../components/Card.vue'
-import { useUser } from '../../stores/user'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
-import request from '../../utils/request'
 
 const route = useRoute()
+const router = useRouter()
 const chatStore = useChat()
-const userStore = useUser()
 const connectorsStore = useConnectors()
 
 const { sender_id } = storeToRefs(chatStore)
@@ -25,60 +23,38 @@ const loadRemark = () => {
   remark.value = receiver.remark || receiver.nickname
 }
 
-// 聊天内容
-const contentData = ref([])
+// 滚动条
+const scrollbarRef = ref(null)
 
-watch(() => contentData.value.length, (newLength, oldLength = 0) => {
-  if (newLength > oldLength) {
-    console.log('#', newLength, '$', oldLength)
-    nextTick(() => {
-      scrollToBottom()
-    })
-  }
+const scrollToBottom = () => {
+  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
+}
+
+// 聊天数据
+let contentData = computed(() => {
+  const id = receiver_id.value // 显式解包，触发响应式依赖
+
+  nextTick(() => {
+    scrollToBottom()
+  })
+  return chatStore.loadContent(id)
 })
 
-const loadContent = async () => {
-  const res =  chatStore.chatContent.get(receiver_id.value)
-
-  for (let ele of res) {
-    // console.log(ele)
-    // 给每条消息添加头像
-    if (ele.sender_id === sender_id.value) {
-      ele.avatar_url = userStore.userInfo.avatar_url
-    } else {
-      ele.avatar_url = connectorsStore.connectorsList.find(i => i.wx_id === ele.sender_id).avatar_url
-    }
-
-    // 获取缩略图
-    if (ele.message_type === 2 || ele.message_type === 4) {
-      const { data } = await request({
-        url: '/file/download/file',
-        method: 'GET',
-        params: {
-          message_id: ele.message_id
-        },
-        responseType: 'blob'
-      })
-      // console.log('data: ', data)
-      const _url = URL.createObjectURL(data)
-      ele.img_url = _url
-    }
-  }
-
-  contentData.value = res
-
-  console.log('contentData', res)
-}
+watch(() => chatStore.length, (length) => {
+  console.log('length: ', length)
+  nextTick(() => {
+    scrollToBottom()
+  })
+})
 
 watch(() => route.query.receiver_id, (newId) => {
   // console.log(newId)
   receiver_id.value = newId
 
-  loadContent()
   loadRemark()
 },{
   immediate: true
-  // flush: 'pre'
 })
 
 const coversationArea = ref('')
@@ -92,14 +68,6 @@ const sendMsg = () => {
     message_type: 'text',
     content: coversationArea.value
   })
-}
-
-// 滚动条
-const scrollbarRef = ref(null)
-
-const scrollToBottom = () => {
-  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
-  scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
 }
 
 let showCard = ref(false)
@@ -136,6 +104,9 @@ const sendFiles = () => {
       const uploader = new Uploader(fileList.value[i], sender, receiver)
       uploader.startLoad().then(res => {
         console.log('completeUpload: ', res)
+        // setTimeout(() => {
+        //   chatStore.addMessage(res.data.sender_id, res.data, res.data.receiver_id)
+        // }, 2000)
       }).catch(err => {
         console.log(err)
       })

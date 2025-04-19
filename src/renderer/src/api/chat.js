@@ -18,3 +18,14 @@ export const getContent = (sender_id, receiver_id) => {
     }
   })
 }
+
+export const getMinimg = (message_id) => {
+  return request({
+    url: '/file/download/file',
+    method: 'GET',
+    params: {
+      message_id
+    },
+    responseType: 'blob'
+  })
+}

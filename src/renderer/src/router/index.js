@@ -33,6 +33,7 @@ const router = createRouter({
           children: [
             {
               path: 'chat',
+              name: 'chat',
               component: Chat
             },
             {
@@ -43,6 +44,7 @@ const router = createRouter({
         },
         {
           path: 'connectIndex',
+          name: 'connectIndex',
           component: ConnectIndex,
           children: [
             {
