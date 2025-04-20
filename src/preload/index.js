@@ -10,7 +10,11 @@ const api = {
   checkMinimized: () => ipcRenderer.invoke('check-minimized'),
   checkTopUp: async () => await ipcRenderer.invoke('check-topUp'),
   sendText: (text) => ipcRenderer.invoke('send-msg', text),
-  updateText: (callback) => ipcRenderer.on('update-msg', (event, text) => callback(text))
+  updateText: (callback) => ipcRenderer.on('update-msg', (event, text) => callback(text)),
+  subWindow: (config) => ipcRenderer.invoke('open-sub-window', config),
+  loadFiles: (files, id) => ipcRenderer.invoke('load-files', files, id),
+  ismounted: async () => await ipcRenderer.invoke('is-mounted'),
+  updateFiles: (callback) => ipcRenderer.on('update-files', (event, files, id) => callback(files, id))
 }
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程

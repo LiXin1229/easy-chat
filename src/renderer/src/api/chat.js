@@ -21,7 +21,7 @@ export const getContent = (sender_id, receiver_id) => {
 
 export const getMinimg = (message_id) => {
   return request({
-    url: '/file/download/file',
+    url: '/file/download/file/min',
     method: 'GET',
     params: {
       message_id

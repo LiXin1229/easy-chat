@@ -24,8 +24,10 @@ export const useChat = defineStore('chat', {
       // 添加 remark
       this.chatList = chatList.map(ele => {
         const receiver = connectorStore.connectorsList.find(i => i.wx_id === ele.receiver_id)
-        ele.remark = receiver.remark || receiver.nickname
-        return ele
+        return {
+          ...ele,
+          remark: receiver?.remark || receiver?.nickname
+        }
       })
       console.log(this.chatList)
       this.setChatContent()
@@ -62,8 +64,6 @@ export const useChat = defineStore('chat', {
     },
     // 添加新消息
     async addMessage (receiver_id, text, other_id) {
-      this.length++
-
       if (text.message_type === 2 || text.message_type === 4) {
         console.log('File++')
 
@@ -79,12 +79,15 @@ export const useChat = defineStore('chat', {
         this.chatContent.find(content => content.receiver_id === other_id).contents.push(text)
       }
       console.log('???', this.chatContent)
+      setTimeout(() => {
+        this.length++
+      }, 100)
     }
   },
   getters: {
     loadContent: function() {
       return (receiver_id) => {
-        console.log('聊天记录', this.chatContent.find(content => content.receiver_id === receiver_id).contents)
+        // console.log('聊天记录', this.chatContent.find(content => content.receiver_id === receiver_id).contents)
         return this.chatContent.find(content => content.receiver_id === receiver_id).contents
       }
     }

@@ -1,15 +1,14 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
-import { nextTick, ref, watch, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import Card from '../../components/Card.vue'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
 
 const route = useRoute()
-const router = useRouter()
 const chatStore = useChat()
 const connectorsStore = useConnectors()
 
@@ -27,7 +26,7 @@ const loadRemark = () => {
 const scrollbarRef = ref(null)
 
 const scrollToBottom = () => {
-  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
   scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
 }
 
@@ -43,6 +42,7 @@ let contentData = computed(() => {
 
 watch(() => chatStore.length, (length) => {
   console.log('length: ', length)
+
   nextTick(() => {
     scrollToBottom()
   })
@@ -104,9 +104,6 @@ const sendFiles = () => {
       const uploader = new Uploader(fileList.value[i], sender, receiver)
       uploader.startLoad().then(res => {
         console.log('completeUpload: ', res)
-        // setTimeout(() => {
-        //   chatStore.addMessage(res.data.sender_id, res.data, res.data.receiver_id)
-        // }, 2000)
       }).catch(err => {
         console.log(err)
       })
@@ -119,6 +116,26 @@ const closeCard = () => {
   if (fileInputRef.value) {
     fileInputRef.value.value = ''
   }
+}
+
+const openNewWindow = async (message_id) => {
+  let showFileList = contentData.value.filter(ele => {
+    return (ele.message_type === 2 || ele.message_type === 4)
+  })
+  showFileList = showFileList.map(file => {
+    return {
+      fileId: file.message_id,
+      fileType: file.message_type
+    }
+  })
+
+  window.api.subWindow({
+    windowId: 'media',
+    title: '图片查看',
+    path: '/media'
+  })
+
+  window.api.loadFiles(showFileList, message_id)
 }
 
 const download = () => {
@@ -151,8 +168,8 @@ const download = () => {
               <div class="profile">
                 <img :src="item.avatar_url" alt="">
               </div>
-              <div class="image">
-                <img :src="item.img_url" alt="" style="width: 100px; height: 75px;">
+              <div class="image" @click="openNewWindow(item.message_id)">
+                <img :src="item.img_url">
               </div>
             </div>
           </template>
@@ -161,8 +178,9 @@ const download = () => {
               <div class="profile">
                 <img :src="item.avatar_url" alt="">
               </div>
-              <div class="video">
-                <video :src="item.img_url" style="width: 100px; height: 75px;"></video>
+              <div class="video" @click="openNewWindow(item.message_id)">
+                <font-awesome-icon :icon="['far', 'circle-play']" class="play-btn" style="color: rgb(176, 176, 176);" />
+                <video :src="item.img_url"></video>
               </div>
             </div>
           </template>
@@ -297,6 +315,31 @@ const download = () => {
         border: 7px solid transparent;
         border-left-color: rgb(149, 236, 105);
         border-right: 0;
+      }
+    }
+
+    .image {
+      img {
+        border-radius: 5px;
+        width: 160px;
+        cursor: pointer;
+      }
+    }
+
+    .video {
+      position: relative;
+      .play-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 30px;
+      }
+
+      video {
+        border-radius: 5px;
+        width: 160px;
+        cursor: pointer;
       }
     }
   }

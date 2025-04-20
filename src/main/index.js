@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { initWs, closeWs, sendConversationText } from './wsClient'
+import { setWindow, getWindow, deleteWindow } from './windowMap'
 import { eventEmitter } from './wsClient'
 
 const login_width = 280
@@ -23,9 +24,7 @@ const createWindow = () => {
     icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
-      // webSecurity: false, // 仅开发环境使用
-      // allowRunningInsecureContent: true
+      sandbox: false
     }
   })
 
@@ -108,8 +107,71 @@ const createWindow = () => {
     mainWindow.webContents.send('update-msg', message)
   })
 
+  // 创建子窗口
+  ipcMain.handle('open-sub-window', (event, { windowId, title, path, width = 960, height = 720 }) => {
+    let fileList = []
+    let currentId = 0
+    let newWindow = getWindow(windowId)
+    // console.log('newWindow', newWindow)
+    if (!newWindow) {
+      newWindow = new BrowserWindow({
+        width: width,
+        height: height,
+        show: false,
+        autoHideMenuBar: true,
+        // titleBarStyle: 'hidden',
+        resizable: true,
+        frame: true,
+        transparent: false,
+        icon: icon,
+        webPreferences: {
+          preload: join(__dirname, '../preload/index.js'),
+          sandbox: false
+        }
+      })
+      setWindow(windowId, newWindow)
+
+      if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+        newWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/index.html#${path}`)
+      } else {
+        newWindow.loadFile(join(__dirname, '../renderer/index.html'), { hash: `${path}` })
+      }
+
+      const loadFilesHandler = (event, files, id) => {
+        fileList = files
+        currentId = id
+        newWindow.webContents.send('update-files', files, currentId)
+      }
+
+      const isMountedHandler = () => {
+        return {
+          currentId,
+          fileList
+        }
+      }
+
+      ipcMain.handle('load-files', loadFilesHandler);
+      ipcMain.handle('is-mounted', isMountedHandler)
+
+      newWindow.on('ready-to-show', () => {
+        newWindow.show()
+        newWindow.setTitle(title)
+      })
+
+      newWindow.on('close', () => {
+        // 移除监听器
+        ipcMain.removeHandler('load-files', loadFilesHandler)
+        ipcMain.removeHandler('is-mounted', isMountedHandler)
+        deleteWindow(windowId)
+      })
+    } else {
+      newWindow.show()
+    }
+  })
+
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
+    mainWindow.setTitle('微信')
   })
 
   mainWindow.on('close', () => {

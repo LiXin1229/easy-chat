@@ -10,7 +10,7 @@ const customConfig = {
 
 // 创建axios实例
 const instance = axios.create({
-  timeout: 5000,
+  timeout: 50000,
   // baseURL: import.meta.env.PROD ? 'http://127.0.0.1:5050/api' : 'http://127.0.0.1:4523/m1/6160440-5852491-default/api',
   baseURL: import.meta.env.PROD ? 'http://127.0.0.1:9091/api' : '/api',
   headers: {

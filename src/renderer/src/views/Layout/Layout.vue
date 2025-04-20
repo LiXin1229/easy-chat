@@ -25,10 +25,6 @@ onMounted(() => {
       newMsg.avatar_url = connectorsStore.connectorsList.find(i => i.wx_id === newMsg.sender_id).avatar_url
     }
 
-    // setTimeout(() => {
-    //   chatStore.addMessage(newMsg.receiver_id, newMsg, newMsg.sender_id)
-    // }, 5000)
-
     chatStore.addMessage(newMsg.receiver_id, newMsg, newMsg.sender_id)
   })
 })
