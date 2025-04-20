@@ -78,7 +78,7 @@ router.post('/', async (req, res) => {
       db.query(setData, { sender_id, receiver_id, message_type, content: finalFileName }, (err, result) => {
         if (err) res.errHandle(err)
 
-        const sendMessageToUser = (sender_id) => {
+        const sendMessageToUser = () => {
           const sender = clients.get(sender_id)
           const receiver = clients.get(receiver_id)
           // console.log(sender)
@@ -98,19 +98,22 @@ router.post('/', async (req, res) => {
           if (sender) {
             try {
               sender.send(JSON.stringify(message))
-              receiver.send(JSON.stringify(message))
             } catch (error) {
               console.error(`发送消息给用户 ${sender_id} 时出错:`, error)
+            }
+          }
+          if (receiver) {
+            try {
+              receiver.send(JSON.stringify(message))
+            } catch (error) {
               console.error(`发送消息给用户 ${receiver_id} 时出错:`, error)
             }
-          } else {
-            console.log(`用户 ${sender_id} 未连接`)
           }
         }
 
         // 延时通知用户
         setTimeout(() => {
-          sendMessageToUser(sender_id)
+          sendMessageToUser()
         }, 2000)
 
         res.send({

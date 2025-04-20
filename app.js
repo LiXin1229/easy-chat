@@ -1,5 +1,6 @@
 const express = require('express')
 const cors = require('cors')
+const { expressjwt } = require('express-jwt')
 const app = express()
 const handleError = require('./utils/handleError.js')
 const loginRouter = require('./router/login')
@@ -8,6 +9,10 @@ const connectRouter = require('./router/connect.js')
 const chatRouter = require('./router/chat.js')
 
 app.use(cors())
+
+// 解析 token 的中间件 (以 /login 开头的不需要检验 token)
+const secretKey = 'isomer 1229 ^.^'
+app.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//] }))
 
 // 配置解析表单数据的中间件
 app.use(express.urlencoded({ extended: false }))

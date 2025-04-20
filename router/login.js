@@ -1,15 +1,12 @@
 const express = require('express')
 const router = express.Router()
 
-const { expressjwt } = require('express-jwt')
-
-// 解析 token 的中间件 (以 /login 开头的不需要检验 token)
-const secretKey = 'isomer 1229 ^.^'
-router.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//] }))
-
 const loginHandle = require('../router_handle/login')
 
 // 登录
 router.post('/login', loginHandle.login)
+
+// 注册
+router.post('/register', loginHandle.register)
 
 module.exports = router
