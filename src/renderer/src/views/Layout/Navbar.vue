@@ -1,9 +1,13 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useUser } from '../../stores/user'
+
 const router = useRouter()
+const userStore = useUser()
 
 let activeBar = ref('')
+let img_url = ref('')
 
 const changeActive = (active) => {
   if (activeBar.value === active) return
@@ -13,15 +17,21 @@ const changeActive = (active) => {
   })
 }
 
+const loadProfile = () => {
+  console.log(userStore.userInfo)
+  img_url.value = userStore.userInfo.avatar_url
+}
+
 onMounted(() => {
   changeActive('chatIndex')
+  loadProfile()
 })
 </script>
 
 <template>
   <div class="navbar">
     <div class="profile">
-      <img src="../../assets/img/头像1.jpg" alt="">
+      <img :src="img_url" alt="">
     </div>
     <ul class="no-drag">
       <li @click="changeActive('chatIndex')">

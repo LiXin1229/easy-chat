@@ -64,7 +64,7 @@ instance.interceptors.response.use(
       // console.log('response: ', response)
       return response
     }
-    if (response.data.code !== 200) {
+    if (response.data.message !== 'success') {
       ElMessage({
         message: response.data.data.message,
         type: 'error'

@@ -195,7 +195,6 @@ const download = () => {
         <font-awesome-icon :icon="['far', 'folder-closed']" />
       </label>
       <input ref="fileInputRef" type="file" id="file-input" @change="openFolder" multiple>
-      <button @click="download">下载</button>
     </div>
 
     <Card :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />

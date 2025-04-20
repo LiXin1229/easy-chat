@@ -25,8 +25,8 @@ const changeType = () => {
 const ruleFormRef = ref()
 
 const ruleForm = reactive({
-  phone: '17370109760',
-  passWord: '123456',
+  phone: '',
+  passWord: '',
   checkCode: '1234',
   wxId: '',
   passWord2: ''
@@ -51,7 +51,7 @@ const submitForm = (formEl, isLogin) => {
       }
       const res = await loginAPI(params)
       // console.log(res)
-      if (res.code === 200) {
+      if (res.message === 'success') {
         toLogin(res.data)
       }
     })
@@ -60,14 +60,13 @@ const submitForm = (formEl, isLogin) => {
       if (!valid) return
       let params = {
         phone: ruleForm.phone,
-        passWord: ruleForm.passWord,
-        checkCode: ruleForm.checkCode,
-        wxId: ruleForm.wxId
+        password: ruleForm.passWord,
+        wx_id: ruleForm.wxId
       }
       const res = await registerAPI(params)
       console.log(res)
-      if (res.success) {
-        toLogin(res)
+      if (res.message === 'success') {
+        toLogin(res.data)
       }
     })
   }

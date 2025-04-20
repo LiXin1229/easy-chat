@@ -24,7 +24,10 @@ export default class Uploader {
 
   async calculHash () {
     return new Promise((resolve, reject) => {
-      const worker = new Worker('http://localhost:5173/calculHash.js')
+      // 获取当前页面的端口号
+      const port = window.location.port
+      console.log('port', port)
+      const worker = new Worker(`http://localhost:${port}/calculHash.js`)
 
       worker.postMessage({
         chunkSlices: this.chunkSlices
