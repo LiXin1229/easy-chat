@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { initWs, closeWs, sendConversationText } from './wsClient'
 import { setWindow, getWindow, deleteWindow } from './windowMap'
 import { eventEmitter } from './wsClient'
+import { initSession, setToken } from './subsession'
 
 const login_width = 280
 const login_height = 310
@@ -39,6 +40,7 @@ const createWindow = () => {
   ipcMain.handle('open-layout', (event, config) => {
     // console.log(config)
     // TOTD 对登录数据的操作
+    setToken(config.token)
 
     // 连接 ws
     initWs(config.user_id)
@@ -126,7 +128,8 @@ const createWindow = () => {
         icon: icon,
         webPreferences: {
           preload: join(__dirname, '../preload/index.js'),
-          sandbox: false
+          sandbox: false,
+          session: initSession()
         }
       })
       setWindow(windowId, newWindow)

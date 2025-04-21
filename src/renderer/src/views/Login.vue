@@ -25,8 +25,8 @@ const changeType = () => {
 const ruleFormRef = ref()
 
 const ruleForm = reactive({
-  phone: '',
-  passWord: '',
+  phone: '17370109760',
+  passWord: '123456',
   checkCode: '1234',
   wxId: '',
   passWord2: ''
@@ -80,7 +80,8 @@ const toLogin = (data) => {
   const config = {
     user_id: data.wx_id,
     screenHeight: 640,
-    screenWidth: 800
+    screenWidth: 800,
+    token: data.token
   }
   window.api.openLayout(config)
   router.replace('/layout')

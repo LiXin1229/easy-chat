@@ -17,7 +17,7 @@ export default defineConfig({
     },
     plugins: [vue()],
     server: {
-      // hmr: true,
+      hmr: true,
       port: 5173,
       proxy: {
         '/api': {
