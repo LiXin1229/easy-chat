@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from '@/router'
 import { createPinia } from 'pinia'
+import { clickOutside } from './utils/clickOutside'
 
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
@@ -22,5 +23,6 @@ app.use(ElementPlus)
 app.component('font-awesome-icon', FontAwesomeIcon)
 app.use(createPinia())
 app.use(router)
+app.directive('click-outside', clickOutside) // 自定义指令
 
 app.mount('#app')

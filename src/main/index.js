@@ -13,6 +13,7 @@ const login_height = 310
 let mainWindow
 
 const createWindow = () => {
+  let user_id = ''
   mainWindow = new BrowserWindow({
     width: login_width,
     height: login_height,
@@ -41,6 +42,7 @@ const createWindow = () => {
     // console.log(config)
     // TOTD 对登录数据的操作
     setToken(config.token)
+    user_id = config.user_id
 
     // 连接 ws
     initWs(config.user_id)
@@ -153,8 +155,13 @@ const createWindow = () => {
         }
       }
 
-      ipcMain.handle('load-files', loadFilesHandler);
+      const initSetting = () => {
+        return user_id
+      }
+
+      ipcMain.handle('load-files', loadFilesHandler)
       ipcMain.handle('is-mounted', isMountedHandler)
+      ipcMain.handle('init-setting', initSetting)
 
       newWindow.on('ready-to-show', () => {
         newWindow.show()
@@ -165,6 +172,7 @@ const createWindow = () => {
         // 移除监听器
         ipcMain.removeHandler('load-files', loadFilesHandler)
         ipcMain.removeHandler('is-mounted', isMountedHandler)
+        ipcMain.removeHandler('init-setting', initSetting)
         deleteWindow(windowId)
       })
     } else {

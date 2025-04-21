@@ -1,8 +1,10 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Login from '../views/Login.vue'
-import Media from '../views/Media.vue'
 import Layout from '../views/Layout/Layout.vue'
 import Blank from '../views/Layout/Blank.vue'
+
+import Media from '../views/Media.vue'
+import Setting from '../views/Setting.vue'
 
 import ChatIndex from '../views/Chat/Index.vue'
 import Chat from '../views/Chat/Chat.vue'
@@ -27,6 +29,10 @@ const router = createRouter({
     {
       path: '/media',
       component: Media
+    },
+    {
+      path: '/setting',
+      component: Setting
     },
     {
       path: '/layout',

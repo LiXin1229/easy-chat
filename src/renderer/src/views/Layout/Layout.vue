@@ -17,7 +17,7 @@ onMounted(() => {
 
   // 监听 websocket 实时发送的新聊天记录
   window.api.updateText(newMsg => {
-    console.log('!!!', newMsg)
+    console.log('新聊天记录', newMsg)
     // 添加头像
     if (newMsg.sender_id === userStore.userInfo.wx_id) {
       newMsg.avatar_url = userStore.userInfo.avatar_url

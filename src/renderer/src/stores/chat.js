@@ -29,7 +29,7 @@ export const useChat = defineStore('chat', {
           remark: receiver?.remark || receiver?.nickname
         }
       })
-      console.log(this.chatList)
+      // console.log(this.chatList)
       this.setChatContent()
     },
     async setChatContent () {

@@ -74,7 +74,7 @@ const submitForm = (formEl, isLogin) => {
 
 // 跳转前的操作
 const toLogin = (data) => {
-  console.log(data)
+  console.log('useInfo', data)
   userStore.setUserInfo(data)
 
   const config = {
