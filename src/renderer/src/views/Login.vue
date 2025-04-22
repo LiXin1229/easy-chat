@@ -78,10 +78,12 @@ const toLogin = (data) => {
   userStore.setUserInfo(data)
 
   const config = {
-    user_id: data.wx_id,
     screenHeight: 640,
     screenWidth: 800,
-    token: data.token
+    token: data.token,
+    user_id: data.wx_id,
+    avatar_url: data.avatar_url,
+    nickname: data.nickname
   }
   window.api.openLayout(config)
   router.replace('/layout')

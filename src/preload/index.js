@@ -1,8 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-// 定义自定义 API
-const api = {
+const mainAPI = {
   changeLoginType: (data) => ipcRenderer.invoke('change-login-type', data),
   openLayout: (data) => ipcRenderer.invoke('open-layout', data),
   closeMainWindow: () => ipcRenderer.invoke('close-mainWindow'),
@@ -11,11 +10,16 @@ const api = {
   checkTopUp: async () => await ipcRenderer.invoke('check-topUp'),
   sendText: (text) => ipcRenderer.invoke('send-msg', text),
   updateText: (callback) => ipcRenderer.on('update-msg', (event, text) => callback(text)),
-  subWindow: (config) => ipcRenderer.invoke('open-sub-window', config),
+  subWindow: (config) => ipcRenderer.invoke('open-sub-window', config)
+}
+
+const subAPI = {
   loadFiles: (files, id) => ipcRenderer.invoke('load-files', files, id),
   ismounted: async () => await ipcRenderer.invoke('is-mounted'),
   updateFiles: (callback) => ipcRenderer.on('update-files', (event, files, id) => callback(files, id)),
-  initSetting: async () => await ipcRenderer.invoke('init-setting')
+  closeSubWindow: (channel) => ipcRenderer.invoke(`close-subWindow-${channel}`),
+  minimizeSubWindow: (channel) => ipcRenderer.invoke(`minimize-subWindow-${channel}`),
+  getUserInfo: async (channel) => await ipcRenderer.invoke(`get-userInfo-${channel}`)
 }
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程
@@ -23,11 +27,13 @@ const api = {
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('api', mainAPI)
+    contextBridge.exposeInMainWorld('subAPI', subAPI)
   } catch (error) {
     console.error(error)
   }
 } else {
   window.electron = electronAPI
   window.api = api
+  window.subAPI = subAPI
 }

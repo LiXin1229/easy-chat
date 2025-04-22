@@ -35,7 +35,11 @@ const openSetting = () => {
   window.api.subWindow({
     windowId: 'setting',
     title: '设置',
-    path: '/setting'
+    path: '/setting',
+    width: 560,
+    height: 480,
+    resizable: false,
+    maximizable: false
   })
 }
 
@@ -122,7 +126,7 @@ onMounted(() => {
     position: absolute;
     left: 55px;
     bottom: 20px;
-    z-index: 1000;
+    z-index: 100;
 
     .bar-item {
       width: 120px;

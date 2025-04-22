@@ -6,6 +6,7 @@ import { initWs, closeWs, sendConversationText } from './wsClient'
 import { setWindow, getWindow, deleteWindow } from './windowMap'
 import { eventEmitter } from './wsClient'
 import { initSession, setToken } from './subsession'
+import { store } from './store'
 
 const login_width = 280
 const login_height = 310
@@ -13,7 +14,6 @@ const login_height = 310
 let mainWindow
 
 const createWindow = () => {
-  let user_id = ''
   mainWindow = new BrowserWindow({
     width: login_width,
     height: login_height,
@@ -21,6 +21,7 @@ const createWindow = () => {
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     resizable: false,
+    maximizable: false,
     frame: false,
     transparent: false,
     icon: icon,
@@ -42,7 +43,11 @@ const createWindow = () => {
     // console.log(config)
     // TOTD 对登录数据的操作
     setToken(config.token)
-    user_id = config.user_id
+    store.set('user', {
+      user_id: config.user_id,
+      nickname: config.nickname,
+      avatar_url: config.avatar_url
+    })
 
     // 连接 ws
     initWs(config.user_id)
@@ -112,19 +117,24 @@ const createWindow = () => {
   })
 
   // 创建子窗口
-  ipcMain.handle('open-sub-window', (event, { windowId, title, path, width = 960, height = 720 }) => {
+  ipcMain.handle('open-sub-window', (event, { windowId, title, path, width = 960, height = 720, resizable = true, maximizable = true }) => {
     let fileList = []
     let currentId = 0
     let newWindow = getWindow(windowId)
     // console.log('newWindow', newWindow)
+
+    const getChannel = (baseName) => `${baseName}-${windowId}`  // 为每个窗口生成唯一通道名
     if (!newWindow) {
       newWindow = new BrowserWindow({
         width: width,
         height: height,
+        minWidth: 560,
+        minHeight: 480,
         show: false,
         autoHideMenuBar: true,
-        // titleBarStyle: 'hidden',
-        resizable: true,
+        titleBarStyle: 'hidden',
+        resizable: resizable,
+        maximizable: maximizable,
         frame: true,
         transparent: false,
         icon: icon,
@@ -155,13 +165,27 @@ const createWindow = () => {
         }
       }
 
-      const initSetting = () => {
-        return user_id
+      const closeSubWindow = () => {
+        newWindow.close()
       }
 
-      ipcMain.handle('load-files', loadFilesHandler)
-      ipcMain.handle('is-mounted', isMountedHandler)
-      ipcMain.handle('init-setting', initSetting)
+      const minimizeSubWindow = () => {
+        const isMin = newWindow.isMinimized()
+        !isMin ? newWindow.minimize() : newWindow.restore()
+      }
+
+      const getUserInfo = () => {
+        return store.get('user')
+      }
+
+      if (path === '/media') {
+        ipcMain.handle('load-files', loadFilesHandler)
+        ipcMain.handle('is-mounted', isMountedHandler)
+      }
+
+      ipcMain.handle(getChannel('close-subWindow'), closeSubWindow)
+      ipcMain.handle(getChannel('minimize-subWindow'), minimizeSubWindow)
+      ipcMain.handle(getChannel('get-userInfo'), getUserInfo)
 
       newWindow.on('ready-to-show', () => {
         newWindow.show()
@@ -172,7 +196,9 @@ const createWindow = () => {
         // 移除监听器
         ipcMain.removeHandler('load-files', loadFilesHandler)
         ipcMain.removeHandler('is-mounted', isMountedHandler)
-        ipcMain.removeHandler('init-setting', initSetting)
+        ipcMain.removeHandler(getChannel('close-subWindow'), closeSubWindow)
+        ipcMain.removeHandler(getChannel('minimize-subWindow'), minimizeSubWindow)
+        ipcMain.removeHandler(getChannel('get-userInfo'), getUserInfo)
         deleteWindow(windowId)
       })
     } else {

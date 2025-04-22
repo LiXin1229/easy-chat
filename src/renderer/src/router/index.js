@@ -3,8 +3,9 @@ import Login from '../views/Login.vue'
 import Layout from '../views/Layout/Layout.vue'
 import Blank from '../views/Layout/Blank.vue'
 
-import Media from '../views/Media.vue'
-import Setting from '../views/Setting.vue'
+import Media from '../views/subwindows/Media.vue'
+import Setting from '../views/subwindows/Setting.vue'
+import SettingAccount from '../views/subwindows/SettingAccount.vue'
 
 import ChatIndex from '../views/Chat/Index.vue'
 import Chat from '../views/Chat/Chat.vue'
@@ -32,7 +33,14 @@ const router = createRouter({
     },
     {
       path: '/setting',
-      component: Setting
+      component: Setting,
+      children: [
+        {
+          path: 'setting-account',
+          name: 'setting-account',
+          component: SettingAccount
+        }
+      ]
     },
     {
       path: '/layout',

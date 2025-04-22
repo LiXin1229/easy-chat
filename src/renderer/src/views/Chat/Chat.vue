@@ -26,7 +26,7 @@ const loadRemark = () => {
 const scrollbarRef = ref(null)
 
 const scrollToBottom = () => {
-  console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
   scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
 }
 
@@ -135,7 +135,7 @@ const openNewWindow = async (message_id) => {
     path: '/media'
   })
 
-  window.api.loadFiles(showFileList, message_id)
+  window.subAPI.loadFiles(showFileList, message_id)
 }
 
 const download = () => {

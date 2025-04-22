@@ -10,7 +10,7 @@ export const useUser = defineStore('user', {
   },
   actions: {
     setUserInfo (data) {
-      console.log('data', data)
+      // console.log('data', data)
       this.userInfo = data
     }
   },
