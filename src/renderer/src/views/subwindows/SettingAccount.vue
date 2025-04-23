@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import SettingCard from '../../components/SettingCard.vue'
 
 let wx_id = ref('')
 let nickname = ref('')
@@ -12,6 +13,16 @@ const initUserInfo = async () => {
   img_url.value = data.avatar_url
 }
 
+let showCard = ref(false)
+
+const setProfile = () => {
+  showCard.value = true
+}
+
+const closeCard = () => {
+  showCard.value = false
+}
+
 onMounted(() => {
   initUserInfo()
 })
@@ -21,7 +32,7 @@ onMounted(() => {
   <div class="setting-account">
     <div class="userCard">
       <div class="profile">
-        <img :src="img_url" alt="">
+        <img :src="img_url" alt="" @click="setProfile">
       </div>
       <div class="detail">
         <div class="nickname">{{ nickname }}</div>
@@ -36,6 +47,8 @@ onMounted(() => {
       </div>
     </div>
     <div class="logout">退出登录</div>
+
+    <SettingCard :showCard="showCard" @closeCard="closeCard" :img="img_url" :wx_id="wx_id" />
   </div>
 </template>
 

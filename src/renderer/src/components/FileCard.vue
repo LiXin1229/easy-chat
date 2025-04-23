@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, watchEffect } from 'vue'
+import { ref, watchEffect } from 'vue'
 
 const { fileList, showCard, alreadyFileIndex } = defineProps(['fileList', 'showCard', 'alreadyFileIndex'])
 
@@ -32,7 +32,7 @@ watchEffect(() => {
 
 <template>
   <div class="card">
-    <el-dialog v-model="centerDialogVisible" title="Warning" width="500" center :before-close="close">
+    <el-dialog v-model="centerDialogVisible" title="发送给：" width="500" center :before-close="close">
       <span>
         <div v-for="(file, index) in fileList" :key="index">
           <div v-if="!removedList.includes(index)" @click="remove(index)">
@@ -45,9 +45,11 @@ watchEffect(() => {
       </span>
       <template #footer>
         <div class="dialog-footer">
-          <el-button>Cancel</el-button>
+          <el-button @click="close">
+            取消
+          </el-button>
           <el-button type="primary" @click="submit">
-            Confirm
+            确认
           </el-button>
         </div>
       </template>

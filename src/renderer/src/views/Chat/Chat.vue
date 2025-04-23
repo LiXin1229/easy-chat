@@ -3,7 +3,7 @@ import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
 import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import Card from '../../components/Card.vue'
+import FileCard from '../../components/FileCard.vue'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
@@ -197,7 +197,7 @@ const download = () => {
       <input ref="fileInputRef" type="file" id="file-input" @change="openFolder" multiple>
     </div>
 
-    <Card :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
+    <FileCard :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
   </div>
 </template>
 
