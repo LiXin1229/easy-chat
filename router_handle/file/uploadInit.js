@@ -8,8 +8,8 @@ const TEMP_DIR = path.join(__dirname, 'temp')
 const UPLOAD_DIR = path.join(__dirname, 'uploads')
 
 // 确保目录存在
-if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR);
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR);
+if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR)
+if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR)
 
 router.post('/', (req, res) => {
   const { fileHash } = req.query

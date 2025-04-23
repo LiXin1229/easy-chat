@@ -7,12 +7,13 @@ const loginRouter = require('./router/login')
 const fileRouter = require('./router/file.js')
 const connectRouter = require('./router/connect.js')
 const chatRouter = require('./router/chat.js')
+const settingRouter = require('./router/setting.js')
 
-app.use(cors())
+// app.use(cors())
 
 // 解析 token 的中间件 (以 /login 开头的不需要检验 token)
 const secretKey = 'isomer 1229 ^.^'
-app.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//] }))
+app.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//, /^\/setting\//] })) // TODO
 
 // 配置解析表单数据的中间件
 app.use(express.urlencoded({ extended: false }))
@@ -25,6 +26,7 @@ app.use('/login', loginRouter)
 app.use('/file', fileRouter)
 app.use('/connect', connectRouter)
 app.use('/chat', chatRouter)
+app.use('/setting', settingRouter)
 
 const port = 9091
 app.listen(port, () => {

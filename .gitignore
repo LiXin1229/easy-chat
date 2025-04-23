@@ -1,3 +1,4 @@
 node_modules
-router_handle/file/uploads
 router_handle/file/temp
+router_handle/file/uploads
+router_handle/setting/uploads
