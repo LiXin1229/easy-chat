@@ -42,7 +42,8 @@ router.post('/', Upload.single('file'), (req, res) => {
       message: 'success',
       data: {
         uploadId,
-        avatar_url
+        avatar_url,
+        message: '设置成功'
       }
     })
   })

@@ -11,9 +11,9 @@ const settingRouter = require('./router/setting.js')
 
 // app.use(cors())
 
-// 解析 token 的中间件 (以 /login 开头的不需要检验 token)
+// 解析 token 的中间件 (以 /login 开头的 以及 下载头像的 不需要检验 token)
 const secretKey = 'isomer 1229 ^.^'
-app.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//, /^\/setting\//] })) // TODO
+app.use(expressjwt({ secret: secretKey, algorithms: ['HS256'] }).unless({ path: [/^\/login\//,  /^\/setting\/download\/avatar/] }))
 
 // 配置解析表单数据的中间件
 app.use(express.urlencoded({ extended: false }))
