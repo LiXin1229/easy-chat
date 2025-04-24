@@ -5,8 +5,6 @@ node 版本: 22.11.0
 
 // 快速启动
 npm create @quick-start/electron easy-chat-front -- --template vue
-
-
 ```
 
 
@@ -722,25 +720,662 @@ watch(() => route.query.conversation_id, (newId) => {
 
 
 
+#### 聊天页面滚动到底部效果
+
+```
+// chat.vue
+const route = useRoute()
+const chatStore = useChat()
+const connectorsStore = useConnectors()
+
+const { sender_id } = storeToRefs(chatStore)
+const receiver_id = ref('')
+
+// 对方 remark
+const remark = ref('')
+const loadRemark = () => {
+  const receiver = connectorsStore.connectorsList.find(i => i.wx_id === receiver_id.value)
+  remark.value = receiver.remark || receiver.nickname
+}
+
+// 滚动条
+const scrollbarRef = ref(null)
+
+const scrollToBottom = () => {
+  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
+  scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
+}
+
+// 聊天数据
+let contentData = computed(() => {
+  const id = receiver_id.value // 显式解包，触发响应式依赖
+
+  nextTick(() => {
+    scrollToBottom()
+  })
+  return chatStore.loadContent(id)
+})
+
+watch(() => chatStore.length, (length) => {
+  console.log('length: ', length)
+
+  nextTick(() => {
+    scrollToBottom()
+  })
+})
+
+watch(() => route.query.receiver_id, (newId) => {
+  // console.log(newId)
+  receiver_id.value = newId
+
+  loadRemark()
+},{
+  immediate: true
+})
+```
 
 
 
+## 图片、视频上传
+
+#### 切片上传
+
+```
+// upload.js
+import request from './request'
+import Spark from 'spark-md5'
+
+export default class Uploader {
+  constructor (file) {
+    this.file = file
+    this.fileSize = file.size
+    this.fileName = file.name
+    this.fileHash = ''
+    this.chunkSize = 5 * 1024 * 1024
+    this.chunks = Math.ceil(this.fileSize / this.chunkSize)
+    this.chunkSlices = []
+    this.uploadId = ''
+    this.uploadedChunks = new Set()
+  }
+
+  // 切片
+  sliceChunks () {
+    for (let j = 0; j < this.chunks; j++) {
+      this.chunkSlices.push(this.file.slice(j * this.chunkSize, (j + 1) * this.chunkSize))
+    }
+  }
+
+  // 计算 hash
+  async caculHash () {
+    try {
+      const spark = new Spark.ArrayBuffer()
+      for (let chunk of this.chunkSlices) {
+        const arrayBuffer = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.readAsArrayBuffer(chunk)
+          reader.onload = (e) => resolve(e.target.result)
+          reader.onerror = (err) => reject(err)
+        })
+        spark.append(arrayBuffer)
+      }
+      const fileHash = spark.end()
+      this.fileHash = fileHash
+      console.log('获取 hash: ', fileHash)
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
+  // 初始化
+  async initUpload () {
+    await this.caculHash()
+    const { data } = await request({
+      url: '/file/upload/init',
+      method: 'POST',
+      params: {
+        fileHash: this.fileHash
+      }
+    })
+    // console.log(data)
+    this.uploadId = data.uploadId
+    this.uploadedChunks.add(data.uploadedChunks)
+  }
+
+  // 上传单个分片
+  async uploadChunk (chunkIndex) {
+    return new Promise((reslove, reject) => {
+      const formData = new FormData()
+      formData.append('file', this.chunkSlices[chunkIndex], {
+        filename: `chunk-${chunkIndex}`,
+        knownLength: this.chunkSize
+      })
+
+      request({
+        url: '/file/upload/chunk',
+        method: 'post',
+        params: {
+          chunkIndex: chunkIndex,
+          uploadId: this.uploadId
+        },
+        data: formData
+      }).then(res => {
+        console.log(`[${res.data.chunkIndex}] 已上传`)
+        reslove(res.data)
+      }).catch(err => {
+        console.log(`${chunkIndex} 未上传`)
+        reject(err)
+      })
+    })
+  }
+
+  // 结束上传
+  async copleteUpload () {
+    return new Promise((reslove, reject) => {
+      request({
+        url: '/file/upload/complete',
+        post: 'POST',
+        params: {
+          uploadId: this.uploadId,
+          fileName: this.fileName
+        }
+      }).then(res => {
+        reslove(res)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+  // 启动上传
+  async startLoad () {
+    this.sliceChunks()
+    await this.initUpload()
+
+    const maxUploadCount = 5
+    let activeUploads = 0
+    let currentIndex = 0
+
+    return new Promise((resolve, reject) => {
+      const uploadNext = () => {
+        // 跳过已上传
+        while (currentIndex < this.chunks && this.uploadedChunks.has(currentIndex)) {
+          currentIndex++
+        }
+
+        // 全部完成
+        if (currentIndex >= this.chunks && activeUploads <= 0) {
+          this.copleteUpload().then(resolve).catch(reject)
+          return
+        }
+
+        if (activeUploads < maxUploadCount) {
+          activeUploads++
+          const upLoadIndex = currentIndex++
+          this.uploadChunk(upLoadIndex).then(() => {
+            activeUploads--
+            uploadNext()
+          }).catch(err => {
+            activeUploads--
+            reject(err)
+          })
+        }
+      }
+      uploadNext(currentIndex)
+    })
+  }
+}
+```
 
 
 
+#### 使用 web worker 优化哈希计算
+
+```
+// upload.js
+// 计算哈希
+  async calculHash () {
+    return new Promise((resolve, reject) => {
+      // 获取当前页面的端口号
+      const port = window.location.port
+      console.log('port', port)
+      const worker = new Worker(`http://localhost:${port}/calculHash.js`)
+
+      worker.postMessage({
+        chunkSlices: this.chunkSlices
+      })
+
+      worker.addEventListener('message', e => {
+        const hash = e.data
+        worker.terminate() // 计算完成后终止Worker
+        resolve(hash)
+      })
+
+      worker.addEventListener('error', err => {
+        worker.terminate()
+        reject(err)
+      })
+    })
+  }
+  
+// calculHash.js (在 renderer 根目录下)
+importScripts('spark.min.js')
+
+self.addEventListener('message', async e => {
+  const { chunkSlices } = e.data
+
+  const spark = new SparkMD5.ArrayBuffer()
+
+  for (let chunk of chunkSlices) {
+    const arrayBuffer = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.readAsArrayBuffer(chunk)
+      reader.onload = (e) => resolve(e.target.result)
+      reader.onerror = (err) => reject(err)
+    })
+    spark.append(arrayBuffer)
+  }
+  const fileHash = spark.end()
+  // console.log('worker hash: ', fileHash)
+
+  self.postMessage(fileHash)
+})
+```
 
 
 
+#### chatStore 统一处理新消息
+
+```
+export const useChat = defineStore('chat', {
+  state: () => {
+    return {
+      sender_id: '', // 发送者 wx_id
+      chatList: [], // 会话列表
+      chatContent: [], // 和所有联系人的聊天数据
+      length: 0
+    }
+  },
+  actions: {
+    // 添加新消息
+    async addMessage (receiver_id, text, other_id) {
+      if (text.message_type === 2 || text.message_type === 4) {
+        console.log('File++')
+
+        const { data } = await getMinimg(text.message_id)
+        text.img_url = URL.createObjectURL(data)
+      }
+
+      const _content = this.chatContent.find(content => content.receiver_id === receiver_id)
+      if (_content) {
+        _content.contents.push(text)
+      } else {
+        this.chatContent.find(content => content.receiver_id === other_id).contents.push(text)
+      }
+      setTimeout(() => {
+        this.length++
+      }, 100)
+    }
+  }
+})
+```
 
 
 
+#### 显示缩略图
+
+```
+// chatStore
+actions: {
+    async setChatContent () {
+      const userStore = useUser()
+      const connectorStore = useConnectors()
+
+      for (let ele of this.chatList) {
+        const { data: { contents } } = await getContent(ele.sender_id, ele.receiver_id)
+        this.length = contents.length
+
+        for (let msg of contents) {
+          // 每条消息添加头像
+          if (msg.sender_id === this.sender_id) {
+            msg.avatar_url = userStore.userInfo.avatar_url
+          } else {
+            msg.avatar_url = connectorStore.connectorsList.find(p => p.wx_id === msg.sender_id).avatar_url
+          }
+
+          // 加载缩略图
+          if (msg.message_type === 2 || msg.message_type === 4) {
+            const { data } = await request({
+                url: '/file/download/file/min',
+                method: 'GET',
+                params: {
+                  message_id: msg.message_id
+                },
+                responseType: 'blob'
+              })
+            msg.img_url = URL.createObjectURL(data)
+            this.addFile++
+          }
+        }
+
+        this.chatContent.push({
+          receiver_id: ele.receiver_id,
+          contents: contents
+        })
+      }
+    }
+  }
+```
 
 
 
+## 查看图片、视频
+
+#### 创建子窗口
+
+```
+// chat.js
+const openNewWindow = async (message_id) => {
+  let showFileList = contentData.value.filter(ele => {
+    return (ele.message_type === 2 || ele.message_type === 4)
+  })
+  showFileList = showFileList.map(file => {
+    return {
+      fileId: file.message_id,
+      fileType: file.message_type
+    }
+  })
+
+  window.api.subWindow({
+    windowId: 'media',
+    title: '图片查看',
+    path: '/media'
+  })
+
+  window.subAPI.loadFiles(showFileList, message_id)
+}
+```
+
+```
+// main.js
+ipcMain.handle('open-sub-window', (event, { windowId, title, path, width = 960, height = 720, resizable = true, maximizable = true }) => {
+    let fileList = []
+    let currentId = 0
+    let newWindow = getWindow(windowId)
+    // console.log('newWindow', newWindow)
+
+    const getChannel = (baseName) => `${baseName}-${windowId}`  // 为每个窗口生成唯一通道名
+    if (!newWindow) {
+      newWindow = new BrowserWindow({
+        width: width,
+        height: height,
+        minWidth: 560,
+        minHeight: 480,
+        show: false,
+        autoHideMenuBar: true,
+        titleBarStyle: 'hidden',
+        resizable: resizable,
+        maximizable: maximizable,
+        frame: true,
+        transparent: false,
+        icon: icon,
+        webPreferences: {
+          preload: join(__dirname, '../preload/index.js'),
+          sandbox: false,
+          session: initSession()
+        }
+      })
+      setWindow(windowId, newWindow)
+
+      if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+        newWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/index.html#${path}`)
+      } else {
+        newWindow.loadFile(join(__dirname, '../renderer/index.html'), { hash: `${path}` })
+      }
+
+      const loadFilesHandler = (event, files, id) => {
+        fileList = files
+        currentId = id
+        newWindow.webContents.send('update-files', files, currentId)
+      }
+
+      const isMountedHandler = () => {
+        return {
+          currentId,
+          fileList
+        }
+      }
+
+      const closeSubWindow = () => {
+        newWindow.close()
+      }
+
+      const minimizeSubWindow = () => {
+        const isMin = newWindow.isMinimized()
+        !isMin ? newWindow.minimize() : newWindow.restore()
+      }
+
+      const getUserInfo = () => {
+        return store.get('user')
+      }
+
+      if (path === '/media') {
+        ipcMain.handle('load-files', loadFilesHandler)
+        ipcMain.handle('is-mounted', isMountedHandler)
+      }
+
+      ipcMain.handle(getChannel('close-subWindow'), closeSubWindow)
+      ipcMain.handle(getChannel('minimize-subWindow'), minimizeSubWindow)
+
+      newWindow.on('ready-to-show', () => {
+        newWindow.show()
+        newWindow.setTitle(title)
+      })
+
+      newWindow.on('close', () => {
+        // 移除监听器
+        ipcMain.removeHandler('load-files', loadFilesHandler)
+        ipcMain.removeHandler('is-mounted', isMountedHandler)
+        deleteWindow(windowId)
+      })
+    } else {
+      newWindow.show()
+    }
+  })
+```
+
+```
+// Media.vue
+onMounted(async () => {
+  const { currentId, fileList } = await window.subAPI.ismounted()
+  type.value = getmediaType(currentId, fileList)
+  id.value = currentId
+  Object.assign(fileIdList, fileList)
+
+  window.subAPI.updateFiles((fileList, currentId) => {
+    type.value = getmediaType(currentId, fileList)
+    id.value = currentId
+    Object.assign(fileIdList, fileList)
+    downloadImg(currentId)
+  })
+
+  downloadImg(currentId)
+})
+```
 
 
 
+#### 使用 session 为子窗口设置 token
 
+```
+// session.js
+const { session } = require('electron')
+
+let customSession = null
+
+let token = ''
+
+export const setToken = (data) => {
+  token = data
+}
+
+export const initSession = () => {
+  customSession = session.fromPartition('persist:custom-session')
+  customSession.webRequest.onBeforeSendHeaders((details, callback) => {
+    details.requestHeaders['Authorization'] = `Bearer ${token}`
+    callback({ requestHeaders: details.requestHeaders })
+  })
+  return customSession
+}
+```
+
+
+
+#### 多个子窗口如何管理 preload
+
+```
+// preload.js
+import { contextBridge, ipcRenderer } from 'electron'
+import { electronAPI } from '@electron-toolkit/preload'
+
+const mainAPI = {
+  changeLoginType: (data) => ipcRenderer.invoke('change-login-type', data),
+  openLayout: (data) => ipcRenderer.invoke('open-layout', data),
+  closeMainWindow: () => ipcRenderer.invoke('close-mainWindow'),
+  checkMaximized: async () => await ipcRenderer.invoke('check-maximized'),
+  checkMinimized: () => ipcRenderer.invoke('check-minimized'),
+  checkTopUp: async () => await ipcRenderer.invoke('check-topUp'),
+  sendText: (text) => ipcRenderer.invoke('send-msg', text),
+  updateText: (callback) => ipcRenderer.on('update-msg', (event, text) => callback(text)),
+  subWindow: (config) => ipcRenderer.invoke('open-sub-window', config)
+}
+
+const subAPI = {
+  loadFiles: (files, id) => ipcRenderer.invoke('load-files', files, id),
+  ismounted: async () => await ipcRenderer.invoke('is-mounted'),
+  updateFiles: (callback) => ipcRenderer.on('update-files', (event, files, id) => callback(files, id)),
+  closeSubWindow: (channel) => ipcRenderer.invoke(`close-subWindow-${channel}`),
+  minimizeSubWindow: (channel) => ipcRenderer.invoke(`minimize-subWindow-${channel}`),
+  getUserInfo: async (channel) => await ipcRenderer.invoke(`get-userInfo-${channel}`)
+}
+
+if (process.contextIsolated) {
+  try {
+    contextBridge.exposeInMainWorld('electron', electronAPI)
+    contextBridge.exposeInMainWorld('api', mainAPI)
+    contextBridge.exposeInMainWorld('subAPI', subAPI)
+  } catch (error) {
+    console.error(error)
+  }
+} else {
+  window.electron = electronAPI
+  window.api = mainAPI
+  window.subAPI = subAPI
+}
+```
+
+```
+// main.js
+const getChannel = (baseName) => `${baseName}-${windowId}`  // 为每个窗口生成唯一通道名
+
+  ipcMain.handle(getChannel('close-subWindow'), closeSubWindow)
+  ipcMain.handle(getChannel('minimize-subWindow'), minimizeSubWindow)
+  ipcMain.handle(getChannel('get-userInfo'), getUserInfo)
+
+  newWindow.on('close', () => {
+    ipcMain.removeHandler(getChannel('close-subWindow'), closeSubWindow)
+    ipcMain.removeHandler(getChannel('minimize-subWindow'), minimizeSubWindow)
+    ipcMain.removeHandler(getChannel('get-userInfo'), getUserInfo)
+    deleteWindow(windowId)
+  })
+```
+
+
+
+## 设置用户信息
+
+#### cropper 图片截取
+
+```
+// vue3.x
+npm install vue-cropper@next -d --save
+```
+
+```
+<AvatarCard :showCard="showCard" @closeCard="closeCard" :img="img_url" :wx_id="wx_id" />
+
+// AvatarCard.vue
+<script setup>
+import { watchEffect, ref, reactive } from 'vue'
+import { VueCropper }  from "vue-cropper"
+import 'vue-cropper/dist/index.css'
+import request from '../utils/request'
+
+const { showCard, img, wx_id } = defineProps(['showCard', 'img', 'wx_id'])
+
+let temp_url = ref('')
+let centerDialogVisible = ref(false)
+
+const cropper = ref('')
+
+const option = reactive({
+  wx_id: wx_id,
+  img: temp_url, // 本地图片地址或网络地址
+  info: false, // 截图框的大小信息
+  autoCrop: true, // 是否开启截图框
+  full: false, // 是否输出原图比例
+  infoTrue: false, // true 为展示真实输出图片宽高 false 展示看到的截图框宽高
+  canMove: true, // 图片是否可移动
+  canMoveBox: false, // 截图框是否能移动
+  fixed: true, // 是否开启截图框固定比例
+  fixedNumber: [1, 1], // 截图框比例
+  fillColor: '#ffffff', // 背景填充颜色
+  fixedBox: true, // 是否固定截图框大小
+})
+
+const upload = (e) => {
+  const file = e.target.files[0]
+  if (file) {
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      option.img = event.target.result
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+const submit = () => {
+  cropper.value.getCropBlob(async data => {
+    console.log(data)
+
+    const formData = new FormData()
+    formData.append('file', data)
+
+    await request({
+      url: '/setting/upload/avatar',
+      method: 'post',
+      params: {
+        uploadId: wx_id
+      },
+      data: formData
+    })
+
+    close()
+  })
+}
+
+const emits = defineEmits(['closeCard'])
+
+const close = () => {
+  centerDialogVisible.value = false
+  emits('closeCard')
+}
+
+watchEffect(() => {
+  centerDialogVisible.value = showCard ? true : false
+
+  temp_url.value = img
+})
+</script>
+```
 
 
 

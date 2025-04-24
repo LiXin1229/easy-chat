@@ -18,7 +18,7 @@ const changeActive = (active) => {
 }
 
 const loadProfile = () => {
-  console.log(userStore.userInfo)
+  // console.log(userStore.userInfo)
   img_url.value = userStore.userInfo.avatar_url
 }
 
@@ -127,6 +127,7 @@ onMounted(() => {
     left: 55px;
     bottom: 20px;
     z-index: 100;
+    cursor: default;
 
     .bar-item {
       width: 120px;

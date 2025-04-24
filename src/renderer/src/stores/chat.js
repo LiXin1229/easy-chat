@@ -29,7 +29,7 @@ export const useChat = defineStore('chat', {
           remark: receiver?.remark || receiver?.nickname
         }
       })
-      // console.log(this.chatList)
+      console.log(this.chatList)
       this.setChatContent()
     },
     async setChatContent () {
@@ -78,7 +78,7 @@ export const useChat = defineStore('chat', {
       } else {
         this.chatContent.find(content => content.receiver_id === other_id).contents.push(text)
       }
-      console.log('???', this.chatContent)
+      // console.log('???', this.chatContent)
       setTimeout(() => {
         this.length++
       }, 100)

@@ -38,22 +38,23 @@ const upload = (e) => {
 }
 
 const submit = () => {
-  cropper.value.getCropBlob(data => {
+  cropper.value.getCropBlob(async data => {
     console.log(data)
 
     const formData = new FormData()
     formData.append('file', data)
 
-    request({
+    await request({
       url: '/setting/upload/avatar',
       method: 'post',
       params: {
         uploadId: wx_id
       },
-      data: formData
-    }).then(res => {
-      console.log(res)
+      data: formData,
+      showMessage: true
     })
+
+    close()
   })
 }
 

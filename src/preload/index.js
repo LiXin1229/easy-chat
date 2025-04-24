@@ -19,7 +19,8 @@ const subAPI = {
   updateFiles: (callback) => ipcRenderer.on('update-files', (event, files, id) => callback(files, id)),
   closeSubWindow: (channel) => ipcRenderer.invoke(`close-subWindow-${channel}`),
   minimizeSubWindow: (channel) => ipcRenderer.invoke(`minimize-subWindow-${channel}`),
-  getUserInfo: async (channel) => await ipcRenderer.invoke(`get-userInfo-${channel}`)
+  getUserInfo: async (channel) => await ipcRenderer.invoke(`get-userInfo-${channel}`),
+  reloading: () => ipcRenderer.invoke('reloading')
 }
 
 // 如果启用了上下文隔离，就使用 contextBridge 将 Electron API 和自定义 API 暴露给渲染进程
@@ -34,6 +35,6 @@ if (process.contextIsolated) {
   }
 } else {
   window.electron = electronAPI
-  window.api = api
+  window.api = mainAPI
   window.subAPI = subAPI
 }

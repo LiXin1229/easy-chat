@@ -3,7 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { initWs, closeWs, sendConversationText } from './wsClient'
-import { setWindow, getWindow, deleteWindow } from './windowMap'
+import { setWindow, getWindow, deleteWindow, deleteAllWindows } from './windowMap'
 import { eventEmitter } from './wsClient'
 import { initSession, setToken } from './subsession'
 import { store } from './store'
@@ -11,7 +11,9 @@ import { store } from './store'
 const login_width = 280
 const login_height = 310
 
-let mainWindow
+let mainWindow = null
+const ipcMainHandlers = [] // 存储所有的 ipcMain 监听器处理函数
+let tray = null
 
 const createWindow = () => {
   mainWindow = new BrowserWindow({
@@ -32,21 +34,22 @@ const createWindow = () => {
   })
 
   // 改变登录和注册时的窗口大小
-  ipcMain.handle('change-login-type', (event, config) => {
+  const changeLoginTypeHandler = (event, config) => {
     mainWindow.setResizable(true)
     mainWindow.setSize(login_width, config.screenHeight)
     mainWindow.setResizable(false)
-  })
+  }
+  ipcMain.handle('change-login-type', changeLoginTypeHandler)
+  ipcMainHandlers.push({ event: 'change-login-type', handler: changeLoginTypeHandler })
 
   // 打开主界面
-  ipcMain.handle('open-layout', (event, config) => {
+  const openLayoutHandler = (event, config) => {
     // console.log(config)
-    // TOTD 对登录数据的操作
     setToken(config.token)
     store.set('user', {
-      user_id: config.user_id,
-      nickname: config.nickname,
-      avatar_url: config.avatar_url
+        user_id: config.user_id,
+        nickname: config.nickname,
+        avatar_url: config.avatar_url
     })
 
     // 连接 ws
@@ -57,36 +60,46 @@ const createWindow = () => {
     mainWindow.center() // 居中显示
     mainWindow.setMaximizable(true) // 可以最大化
     mainWindow.setMinimumSize(700, 500)
-  })
+  }
+  ipcMain.handle('open-layout', openLayoutHandler)
+  ipcMainHandlers.push({ event: 'open-layout', handler: openLayoutHandler })
 
   // 关闭窗口
-  ipcMain.handle('close-mainWindow', () => {
+  const closeMainWindowHandler = () => {
     // 直接结束主进程
     // mainWindow.close()
     // 将窗口从任务栏中移除，但窗口实例依然存在
     mainWindow.setSkipTaskbar(true)
     mainWindow.hide()
-  })
+  }
+  ipcMain.handle('close-mainWindow', closeMainWindowHandler)
+  ipcMainHandlers.push({ event: 'close-mainWindow', handler: closeMainWindowHandler })
 
   // 最大化
-  ipcMain.handle('check-maximized', () => {
+  const checkMaximizedHandler = () => {
     const isMax = mainWindow.isMaximized()
     !isMax ? mainWindow.maximize() : mainWindow.unmaximize()
     return !isMax
-  })
+  }
+  ipcMain.handle('check-maximized', checkMaximizedHandler)
+  ipcMainHandlers.push({ event: 'check-maximized', handler: checkMaximizedHandler })
 
   // 最小化
-  ipcMain.handle('check-minimized', () => {
+  const checkMinimizedHandler = () => {
     const isMin = mainWindow.isMinimized()
     !isMin ? mainWindow.minimize() : mainWindow.restore()
-  })
+  }
+  ipcMain.handle('check-minimized', checkMinimizedHandler)
+  ipcMainHandlers.push({ event: 'check-minimized', handler: checkMinimizedHandler })
 
   // 置顶
-  ipcMain.handle('check-topUp', () => {
+  const checkTopUpHandler = () => {
     const isTop = mainWindow.isAlwaysOnTop()
     mainWindow.setAlwaysOnTop(!isTop, 'screen')
     return !isTop
-  })
+  }
+  ipcMain.handle('check-topUp', checkTopUpHandler)
+  ipcMainHandlers.push({ event: 'check-topUp', handler: checkTopUpHandler })
 
   // 托盘菜单
   const trayMenu = Menu.buildFromTemplate([
@@ -97,7 +110,7 @@ const createWindow = () => {
   ])
 
   // 托盘
-  const tray = new Tray(icon)
+  tray = new Tray(icon)
   tray.setToolTip('微信')
   tray.setContextMenu(trayMenu)
   tray.on('click', () => { // 点击托盘图标重新显示窗口
@@ -106,18 +119,21 @@ const createWindow = () => {
   })
 
   // 发送消息
-  ipcMain.handle('send-msg', (event, text) => {
+  const sendMsgHandler = (event, text) => {
     sendConversationText(text)
-  })
+  }
+  ipcMain.handle('send-msg', sendMsgHandler)
+  ipcMainHandlers.push({ event: 'send-msg', handler: sendMsgHandler })
 
   // 接收消息
-  eventEmitter.on('websocket-message', (message) => {
+  const websocketMessageHandler = (message) => {
     // console.log('Received WebSocket message:', message)
     mainWindow.webContents.send('update-msg', message)
-  })
+  }
+  eventEmitter.on('websocket-message', websocketMessageHandler)
 
   // 创建子窗口
-  ipcMain.handle('open-sub-window', (event, { windowId, title, path, width = 960, height = 720, resizable = true, maximizable = true }) => {
+  const openSubWindowHandler = (event, { windowId, title, path, width = 960, height = 720, resizable = true, maximizable = true }) => {
     let fileList = []
     let currentId = 0
     let newWindow = getWindow(windowId)
@@ -178,9 +194,17 @@ const createWindow = () => {
         return store.get('user')
       }
 
+      const reloading = () => {
+        // app.quit()
+        mainWindow.close()
+        createWindow()
+      }
+
       if (path === '/media') {
         ipcMain.handle('load-files', loadFilesHandler)
         ipcMain.handle('is-mounted', isMountedHandler)
+      } else if (path === '/setting') {
+        ipcMain.handle('reloading', reloading)
       }
 
       ipcMain.handle(getChannel('close-subWindow'), closeSubWindow)
@@ -196,6 +220,7 @@ const createWindow = () => {
         // 移除监听器
         ipcMain.removeHandler('load-files', loadFilesHandler)
         ipcMain.removeHandler('is-mounted', isMountedHandler)
+        ipcMain.removeHandler('reloading', isMountedHandler)
         ipcMain.removeHandler(getChannel('close-subWindow'), closeSubWindow)
         ipcMain.removeHandler(getChannel('minimize-subWindow'), minimizeSubWindow)
         ipcMain.removeHandler(getChannel('get-userInfo'), getUserInfo)
@@ -204,7 +229,9 @@ const createWindow = () => {
     } else {
       newWindow.show()
     }
-  })
+  }
+  ipcMain.handle('open-sub-window', openSubWindowHandler)
+  ipcMainHandlers.push({ event: 'open-sub-window', handler: openSubWindowHandler })
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
@@ -213,6 +240,18 @@ const createWindow = () => {
 
   mainWindow.on('close', () => {
     closeWs()
+    // 移除所有 ipcMain 监听器
+    ipcMainHandlers.forEach(({ event, handler }) => {
+      ipcMain.removeHandler(event, handler)
+    })
+    // 移除 eventEmitter 监听器
+    eventEmitter.off('websocket-message', websocketMessageHandler)
+    // 关闭所有子窗口
+    deleteAllWindows()
+    // 清除托盘
+    tray.destroy()
+    // 清除数据
+    store.clear()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {

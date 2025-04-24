@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 
 const customConfig = {
   showLoading: false,
+  showMessage: false,
   loading: null
 }
 
@@ -70,6 +71,12 @@ instance.interceptors.response.use(
         type: 'error'
       })
     }
+    if (customConfig.showMessage) {
+      ElMessage({
+        message: response.data.data.message,
+        type: 'success'
+      })
+    }
     return response.data
   },
   (error) => {
@@ -101,8 +108,9 @@ instance.interceptors.response.use(
 )
 
 // 请求函数
-const request = ({ url, params = {}, showLoading = false, method = 'post', data = {}, responseType = 'json' }) => {
+const request = ({ url, params = {}, showLoading = false, showMessage = false, method = 'post', data = {}, responseType = 'json' }) => {
   customConfig.showLoading = showLoading
+  customConfig.showMessage = showMessage
 
   const config = {
     url,

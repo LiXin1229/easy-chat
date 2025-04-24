@@ -11,3 +11,12 @@ export const getWindow = (id) => {
 export const deleteWindow = (id) => {
   delete windowMap[id]
 }
+
+export const deleteAllWindows = () => {
+  Object.values(windowMap).forEach((window) => {
+    if (window &&!window.isDestroyed()) {
+      window.close()
+    }
+  })
+  windowMap = {}
+}

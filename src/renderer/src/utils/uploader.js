@@ -16,12 +16,14 @@ export default class Uploader {
     this.uploadedChunks = null
   }
 
+  // 切片
   sliceChunks () {
     this.chunkSlices = Array.from({ length: this.chunks }, (_, i) =>
       this.file.slice(i * this.chunkSize, (i + 1) * this.chunkSize)
     )
   }
 
+  // 计算哈希
   async calculHash () {
     return new Promise((resolve, reject) => {
       // 获取当前页面的端口号
@@ -46,6 +48,7 @@ export default class Uploader {
     })
   }
 
+  // 初始化
   async initUpload () {
     const hash = await this.calculHash()
     // console.log('hash: ', hash)
@@ -93,6 +96,7 @@ export default class Uploader {
     })
   }
 
+  // 结束上传
   async completeUpload () {
     return new Promise((reslove, reject) => {
       request({
@@ -113,6 +117,7 @@ export default class Uploader {
     })
   }
 
+  // 启动上传
   async startLoad () {
     this.sliceChunks()
     await this.initUpload()

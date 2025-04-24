@@ -1,6 +1,7 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import SettingCard from '../../components/SettingCard.vue'
+import { onMounted, reactive, ref } from 'vue'
+import AvatarCard from '../../components/AvatarCard.vue'
+import NicknameCard from '../../components/NicknameCard.vue'
 
 let wx_id = ref('')
 let nickname = ref('')
@@ -13,14 +14,21 @@ const initUserInfo = async () => {
   img_url.value = data.avatar_url
 }
 
-let showCard = ref(false)
+const showCard = reactive({
+  avatar: false,
+  nickname: false
+})
 
-const setProfile = () => {
-  showCard.value = true
+const setProfile = (id) => {
+  showCard[id] = true
 }
 
-const closeCard = () => {
-  showCard.value = false
+const closeCard = (id) => {
+  showCard[id] = false
+}
+
+const logout = () => {
+  window.subAPI.reloading()
 }
 
 onMounted(() => {
@@ -32,10 +40,10 @@ onMounted(() => {
   <div class="setting-account">
     <div class="userCard">
       <div class="profile">
-        <img :src="img_url" alt="" @click="setProfile">
+        <img :src="img_url" alt="" @click="setProfile('avatar')">
       </div>
       <div class="detail">
-        <div class="nickname">{{ nickname }}</div>
+        <div class="nickname" @click="setProfile('nickname')">{{ nickname }}</div>
         <div class="user_id">微信号: {{ wx_id }}</div>
       </div>
     </div>
@@ -46,9 +54,10 @@ onMounted(() => {
         <div class="bottom">开启后，在本机登录微信无需手机确认。可在手机上开启</div>
       </div>
     </div>
-    <div class="logout">退出登录</div>
+    <div class="logout" @click="logout">退出登录</div>
 
-    <SettingCard :showCard="showCard" @closeCard="closeCard" :img="img_url" :wx_id="wx_id" />
+    <AvatarCard :showCard="showCard.avatar" @closeCard="closeCard('avatar')" :img="img_url" :wx_id="wx_id" />
+    <NicknameCard :showCard="showCard.nickname" @closeCard="closeCard('nickname')" :nickname="nickname" :wx_id="wx_id" />
   </div>
 </template>
 

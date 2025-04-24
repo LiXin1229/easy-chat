@@ -1,7 +1,7 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
-import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue'
+import { nextTick, ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import FileCard from '../../components/FileCard.vue'
 import { useChat } from '../../stores/chat'
@@ -27,7 +27,9 @@ const scrollbarRef = ref(null)
 
 const scrollToBottom = () => {
   // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
-  scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
+  setTimeout(() => {
+    scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
+  }, 5)
 }
 
 // 聊天数据
@@ -136,10 +138,6 @@ const openNewWindow = async (message_id) => {
   })
 
   window.subAPI.loadFiles(showFileList, message_id)
-}
-
-const download = () => {
-
 }
 </script>
 
