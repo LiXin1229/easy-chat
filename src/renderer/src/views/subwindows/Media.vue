@@ -1,57 +1,38 @@
 <script setup>
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
-import request from '../../utils/request'
+import { onMounted, reactive, ref } from 'vue'
 import SubTools from './SubTools.vue'
 
 let type = ref(0)
-let id = ref(0)
-const fileIdList = reactive([])
+let currentIndex = ref(0)
 
 onMounted(async () => {
   const { currentId, fileList } = await window.subAPI.ismounted()
   type.value = getmediaType(currentId, fileList)
-  id.value = currentId
-  Object.assign(fileIdList, fileList)
+  currentIndex.value = +fileList.findIndex(file => file.fileId === currentId)
+  initFileList(fileList)
 
   window.subAPI.updateFiles((fileList, currentId) => {
     type.value = getmediaType(currentId, fileList)
-    id.value = currentId
-    Object.assign(fileIdList, fileList)
-    downloadImg(currentId)
+    currentIndex.value = fileList.findIndex(file => file.fileId === currentId)
+    initFileList(fileList)
   })
-
-  downloadImg(currentId)
 })
 
-let img_url = ref(null)
+const fileList = reactive([])
 
-const downloadImg = async (message_id) => {
-  clearUrl()
-
-  const { data } = await request({
-    url: '/file/download/file/ori',
-    method: 'GET',
-    params: {
-      message_id
-    },
-    responseType: 'blob'
+const initFileList = (data) => {
+  fileList.length = 0
+  data.forEach(file => {
+    fileList.push('/api/file/download/file/ori/' + file.fileId)
   })
-  img_url.value = URL.createObjectURL(data)
+  console.log(fileList)
 }
+
+let imageRef = ref(null)
 
 const getmediaType = (id, list) => {
   return list.find(ele => ele.fileId === id).fileType
 }
-
-const clearUrl = () => {
-  if (img_url.value) {
-    URL.revokeObjectURL(img_url.value)
-  }
-}
-
-onUnmounted(() => {
-  clearUrl()
-})
 </script>
 
 <template>
@@ -59,8 +40,16 @@ onUnmounted(() => {
     <div class="top drag">
       <SubTools channel="media" />
     </div>
-    <img v-if="type === 2" :src="img_url" alt="" class="content">
-    <video v-if="type === 4" :src="img_url" class="content" controls></video>
+    <div>
+      <!-- <img v-if="type === 2" :src="img_url" class="content"> -->
+      <!-- <video v-if="type === 4" :src="img_url" class="content" controls></video> -->
+      <el-image-viewer
+        ref="imageRef"
+        :initial-index="currentIndex"
+        :url-list="fileList"
+        show-progress
+      />
+    </div>
   </div>
 </template>
 

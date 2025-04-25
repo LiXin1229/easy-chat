@@ -188,7 +188,6 @@ const openNewWindow = async (message_id) => {
     <div class="text-area">
       <textarea type="text" v-model="coversationArea"></textarea>
       <button @click="sendMsg">发送</button>
-      <button @click="scrollToBottom ">滚动</button>
       <label for="file-input" style="margin-left: 10px;">
         <font-awesome-icon :icon="['far', 'folder-closed']" />
       </label>
