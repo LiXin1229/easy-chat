@@ -10,7 +10,7 @@ const path = require('path')
 const router = express.Router()
 
 ffmpeg.setFfmpegPath(ffmpegPath)
-ffmpeg.setFfprobePath(ffprobeStatic.path);
+ffmpeg.setFfprobePath(ffprobeStatic.path)
 
 const TEMP_DIR = path.join(__dirname, 'temp')
 const UPLOAD_DIR = path.join(__dirname, 'uploads')
@@ -57,9 +57,9 @@ router.post('/', async (req, res) => {
         ffmpeg(finalPath)
         .screenshots({
           timestamps: ['1%'],
-          filename: min_name,
+          filename: min_name.split('.')[0] + '.png',
           folder: UPLOAD_DIR,
-          size: '320x?'
+          size: '1080x?'
         })
         .on('end', () => console.log('视频缩略图生成完成'))
         .on('error', err => console.error('错误:', err))
