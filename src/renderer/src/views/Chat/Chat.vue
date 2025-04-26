@@ -178,7 +178,7 @@ const openNewWindow = async (message_id) => {
               </div>
               <div class="video" @click="openNewWindow(item.message_id)">
                 <font-awesome-icon :icon="['far', 'circle-play']" class="play-btn" style="color: rgb(176, 176, 176);" />
-                <video :src="item.img_url"></video>
+                <img :src="item.img_url">
               </div>
             </div>
           </template>
@@ -332,7 +332,7 @@ const openNewWindow = async (message_id) => {
         font-size: 30px;
       }
 
-      video {
+      img {
         border-radius: 5px;
         width: 160px;
         cursor: pointer;

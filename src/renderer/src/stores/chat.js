@@ -50,8 +50,8 @@ export const useChat = defineStore('chat', {
 
           // 加载缩略图
           if (msg.message_type === 2 || msg.message_type === 4) {
-            const { data } = await getMinimg(msg.message_id)
-            msg.img_url = URL.createObjectURL(data)
+            // const { data } = await getMinimg(msg.message_id)
+            msg.img_url = '/api/file/download/file/min/' + msg.message_id
             this.addFile++
           }
         }
@@ -67,8 +67,7 @@ export const useChat = defineStore('chat', {
       if (text.message_type === 2 || text.message_type === 4) {
         console.log('File++')
 
-        const { data } = await getMinimg(text.message_id)
-        text.img_url = URL.createObjectURL(data)
+        text.img_url = '/api/file/download/file/min/' + text.message_id
       }
 
       const _content = this.chatContent.find(content => content.receiver_id === receiver_id)

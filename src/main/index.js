@@ -29,7 +29,8 @@ const createWindow = () => {
     icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      session: initSession()
     }
   })
 

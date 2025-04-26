@@ -41,6 +41,7 @@ const handleClick = (type) => {
 .sub-tools {
   display: flex;
   justify-content: space-between;
+  height: 32px;
 
   .tools {
     display: flex;
@@ -52,9 +53,9 @@ const handleClick = (type) => {
 
       li {
         width: 32px;
-        height: 25px;
+        height: 32px;
         text-align: center;
-        line-height: 25px;
+        line-height: 32px;
 
         &:hover {
           background-color: rgb(226, 226, 226);
