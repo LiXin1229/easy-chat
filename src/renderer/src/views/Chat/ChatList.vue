@@ -10,8 +10,8 @@ const chatStore = useChat()
 // 聊天列表
 const chatList = computed(() => chatStore.chatList)
 
-const loadChatList = async () => {
-  await chatStore.setChatList()
+const loadChatList = () => {
+  chatStore.setChatList()
 }
 
 const gotoChat = (receiver_id) => {

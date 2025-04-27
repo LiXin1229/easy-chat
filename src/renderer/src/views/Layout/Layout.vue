@@ -2,18 +2,14 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUser } from '../../stores/user'
-import { useConnectors } from '../../stores/connect'
 import { useChat } from '../../stores/chat'
 import Navbar from './Navbar.vue'
 
 const router = useRouter()
 const chatStore = useChat()
 const userStore = useUser()
-const connectorsStore = useConnectors()
 
 onMounted(() => {
-  connectorsStore.loadAllConnectors()
-
   router.push({
     name: 'chatIndex'
   })

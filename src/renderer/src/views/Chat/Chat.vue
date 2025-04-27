@@ -1,7 +1,7 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
-import { nextTick, ref, watch, computed, onMounted } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import FileCard from '../../components/FileCard.vue'
 import { useChat } from '../../stores/chat'

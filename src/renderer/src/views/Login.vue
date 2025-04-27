@@ -5,9 +5,11 @@ import { useRouter } from 'vue-router'
 import { loginAPI, registerAPI } from '../api/login'
 import { validateCheckCode, validatePassWord, validatePhone, validateWxId, validatePassWord2 } from '../utils/validate'
 import { useUser } from '../stores/user'
+import { useConnectors } from '../stores/connect'
 
 const router = useRouter()
 const userStore = useUser()
+const connectorsStore = useConnectors()
 
 // 判断是否为登录状态
 let isLogin = ref(true)
@@ -73,7 +75,7 @@ const submitForm = (formEl, isLogin) => {
 }
 
 // 跳转前的操作
-const toLogin = (data) => {
+const toLogin = async (data) => {
   console.log('useInfo', data)
   userStore.setUserInfo(data)
 
@@ -86,6 +88,8 @@ const toLogin = (data) => {
     nickname: data.nickname
   }
   window.api.openLayout(config)
+
+  await connectorsStore.loadAllConnectors()
   router.replace('/layout')
 }
 </script>
