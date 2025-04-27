@@ -15,7 +15,7 @@ export const useConnectors = defineStore('connectors', {
       const { userInfo } = storeToRefs(userStore)
       const { data: { connectors } } = await getAllConnectors(userInfo.value.wx_id)
       // console.log(connectors)
-      this.connectorsList = connectors
+      Object.assign(this.connectorsList, connectors)
     }
   },
   getters: {

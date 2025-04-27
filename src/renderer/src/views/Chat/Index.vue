@@ -6,7 +6,9 @@ import ChatList from './ChatList.vue'
 const router = useRouter()
 
 onMounted(() => {
-  router.push('/layout/chatIndex/blank')
+  router.push({
+    name: 'chatBlank'
+  })
 })
 </script>
 

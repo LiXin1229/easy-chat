@@ -10,17 +10,18 @@ const chatStore = useChat()
 // 聊天列表
 const chatList = computed(() => chatStore.chatList)
 
-const loadChatList = () => {
-  chatStore.setChatList()
+const loadChatList = async () => {
+  await chatStore.setChatList()
 }
 
 const gotoChat = (receiver_id) => {
   router.push({
-    path: 'chat',
+    name: 'chat',
     query: {
       receiver_id
     }
   })
+  chatStore.receiver_id = receiver_id
 }
 
 onMounted(() => {

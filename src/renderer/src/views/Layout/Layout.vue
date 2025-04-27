@@ -7,13 +7,16 @@ import { useChat } from '../../stores/chat'
 import Navbar from './Navbar.vue'
 
 const router = useRouter()
-const connectorsStore = useConnectors()
 const chatStore = useChat()
 const userStore = useUser()
+const connectorsStore = useConnectors()
 
 onMounted(() => {
   connectorsStore.loadAllConnectors()
-  router.push('/layout/chatIndex')
+
+  router.push({
+    name: 'chatIndex'
+  })
 
   // 监听 websocket 实时发送的新聊天记录
   window.api.updateText(newMsg => {

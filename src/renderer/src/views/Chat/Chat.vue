@@ -1,7 +1,7 @@
 <script setup>
 import TopTools from '../Layout/TopTools.vue'
 import Uploader from '../../utils/uploader'
-import { nextTick, ref, watch, computed } from 'vue'
+import { nextTick, ref, watch, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import FileCard from '../../components/FileCard.vue'
 import { useChat } from '../../stores/chat'
@@ -12,7 +12,7 @@ const route = useRoute()
 const chatStore = useChat()
 const connectorsStore = useConnectors()
 
-const { sender_id } = storeToRefs(chatStore)
+const { sender_id, loadContent: contentData } = storeToRefs(chatStore)
 const receiver_id = ref('')
 
 // 对方 remark
@@ -22,41 +22,26 @@ const loadRemark = () => {
   remark.value = receiver.remark || receiver.nickname
 }
 
-// 滚动条
-const scrollbarRef = ref(null)
-
+let innerRef = ref(null)
+// 滚动到底部
 const scrollToBottom = () => {
-  // console.log('height', scrollbarRef.value.wrapRef.scrollHeight)
-  setTimeout(() => {
-    scrollbarRef.value.setScrollTop(scrollbarRef.value.wrapRef.scrollHeight)
-  }, 5)
+  nextTick(() => {
+    innerRef.value.scrollTop = 0
+  })
 }
-
-// 聊天数据
-let contentData = computed(() => {
-  const id = receiver_id.value // 显式解包，触发响应式依赖
-
-  nextTick(() => {
-    scrollToBottom()
-  })
-  return chatStore.loadContent(id)
-})
-
-watch(() => chatStore.length, (length) => {
-  console.log('length: ', length)
-
-  nextTick(() => {
-    scrollToBottom()
-  })
-})
 
 watch(() => route.query.receiver_id, (newId) => {
   // console.log(newId)
   receiver_id.value = newId
 
   loadRemark()
+  scrollToBottom()
 },{
   immediate: true
+})
+
+watch(() => contentData.value.length, (length) => {
+  scrollToBottom()
 })
 
 const coversationArea = ref('')
@@ -149,8 +134,43 @@ const openNewWindow = async (message_id) => {
       </TopTools>
     </div>
     <div class="content">
-      <el-scrollbar height="420px" ref="scrollbarRef">
+      <!-- <el-scrollbar height="420px" ref="scrollbarRef">
         <template v-for="item in contentData" :key="item.message_id" >
+          <template v-if="item.message_type === 1">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="">
+              </div>
+              <div class="bubble">
+                {{ item.content }}
+              </div>
+            </div>
+          </template>
+          <template v-if="item.message_type === 2">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="" @load="scrollToBottom">
+              </div>
+              <div class="image" @click="openNewWindow(item.message_id)">
+                <img :src="item.img_url">
+              </div>
+            </div>
+          </template>
+          <template v-if="item.message_type === 4">
+            <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
+              <div class="profile">
+                <img :src="item.avatar_url" alt="" @load="scrollToBottom">
+              </div>
+              <div class="video" @click="openNewWindow(item.message_id)">
+                <font-awesome-icon :icon="['far', 'circle-play']" class="play-btn" style="color: rgb(176, 176, 176);" />
+                <img :src="item.img_url">
+              </div>
+            </div>
+          </template>
+        </template>
+      </el-scrollbar> -->
+      <div class="inner" ref="innerRef">
+        <div v-for="item in contentData" :key="item.message_id" >
           <template v-if="item.message_type === 1">
             <div :class="['layer', item.sender_id === sender_id ? 'right' : 'left']">
               <div class="profile">
@@ -182,8 +202,8 @@ const openNewWindow = async (message_id) => {
               </div>
             </div>
           </template>
-        </template>
-      </el-scrollbar>
+        </div>
+      </div>
     </div>
     <div class="text-area">
       <textarea type="text" v-model="coversationArea"></textarea>
@@ -222,11 +242,18 @@ const openNewWindow = async (message_id) => {
     padding-left: 30px;
     color: #111;
     height: 420px;
+    display: flex;
+
+    .inner {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+    }
 
     .layer.left {
       display: flex;
       justify-content: left;
-      margin: 20px 0;
+      margin: 10px 0;
 
       .profile {
         width:  35px;
@@ -272,7 +299,7 @@ const openNewWindow = async (message_id) => {
       display: flex;
       flex-direction: row-reverse;
       justify-content: right;
-      margin: 20px 0;
+      margin: 10px 0;
 
       .profile {
         width:  35px;

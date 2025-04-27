@@ -48,6 +48,7 @@ const router = createRouter({
       children: [
         {
           path: 'chatIndex',
+          name: 'chatIndex',
           component: ChatIndex,
           children: [
             {
@@ -57,6 +58,7 @@ const router = createRouter({
             },
             {
               path: 'blank',
+              name: 'chatBlank',
               component: Blank
             }
           ]

@@ -7,6 +7,7 @@ export const useChat = defineStore('chat', {
   state: () => {
     return {
       sender_id: '', // 发送者 wx_id
+      receiver_id: '', // 接收者 wx_id
       chatList: [], // 会话列表
       chatContent: [], // 和所有联系人的聊天数据
       length: 0
@@ -21,13 +22,15 @@ export const useChat = defineStore('chat', {
 
       const { data: { chatList } } = await getChatList(wx_id)
 
+      this.chatList.length = 0
       // 添加 remark
-      this.chatList = chatList.map(ele => {
+      chatList.forEach(ele => {
         const receiver = connectorStore.connectorsList.find(i => i.wx_id === ele.receiver_id)
-        return {
+        console.log('receiver: ', receiver)
+        this.chatList.push({
           ...ele,
           remark: receiver?.remark || receiver?.nickname
-        }
+        })
       })
       console.log(this.chatList)
       this.setChatContent()
@@ -73,7 +76,7 @@ export const useChat = defineStore('chat', {
       const _content = this.chatContent.find(content => content.receiver_id === receiver_id)
       // console.log('_content', _content)
       if (_content) {
-        _content.contents.push(text)
+        _content.contents.unshift(text)
       } else {
         this.chatContent.find(content => content.receiver_id === other_id).contents.push(text)
       }
@@ -84,11 +87,14 @@ export const useChat = defineStore('chat', {
     }
   },
   getters: {
-    loadContent: function() {
-      return (receiver_id) => {
-        // console.log('聊天记录', this.chatContent.find(content => content.receiver_id === receiver_id).contents)
-        return this.chatContent.find(content => content.receiver_id === receiver_id).contents
-      }
+    // loadContent: function() {
+    //   return (receiver_id) => {
+    //     // console.log('聊天记录', this.chatContent.find(content => content.receiver_id === receiver_id).contents)
+    //     return this.chatContent.find(content => content.receiver_id === receiver_id).contents
+    //   }
+    // },
+    loadContent (state) {
+      return this.chatContent.find(content => content.receiver_id === state.receiver_id)?.contents
     }
   }
 })
