@@ -26,13 +26,13 @@ export const useChat = defineStore('chat', {
       // 添加 remark
       chatList.forEach(ele => {
         const receiver = connectorStore.connectorsList.find(i => i.wx_id === ele.receiver_id)
-        console.log('receiver: ', receiver)
+        // console.log('receiver: ', receiver)
         this.chatList.push({
           ...ele,
           remark: receiver?.remark || receiver?.nickname
         })
       })
-      console.log(this.chatList)
+      // console.log(this.chatList)
       this.setChatContent()
     },
     async setChatContent () {
@@ -87,12 +87,6 @@ export const useChat = defineStore('chat', {
     }
   },
   getters: {
-    // loadContent: function() {
-    //   return (receiver_id) => {
-    //     // console.log('聊天记录', this.chatContent.find(content => content.receiver_id === receiver_id).contents)
-    //     return this.chatContent.find(content => content.receiver_id === receiver_id).contents
-    //   }
-    // },
     loadContent (state) {
       return this.chatContent.find(content => content.receiver_id === state.receiver_id)?.contents
     }

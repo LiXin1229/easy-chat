@@ -1,7 +1,7 @@
 <script setup>
 import { pinyin } from 'pinyin-pro'
 import Search from '../Layout/Search.vue'
-import { onMounted, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
@@ -27,7 +27,7 @@ const handleCoClick = (connector) => {
     params: {
       wx_id: connector.wx_id,
       remark: connector.remark || connector.nickname,
-      isfromNewfriend: 'false'
+      isfromNewfriend: false
     }
   })
 }
@@ -36,10 +36,10 @@ const handleCoClick = (connector) => {
 const { connectorsList } = storeToRefs(connectorsStore)
 
 // 按拼音处理联系人
-const pinyinConnectorsList = ref([])
+const pinyinConnectorsList = reactive([])
 
-watch(connectorsList, () => {
-  // console.log(connectorsList.value)
+watch(() => connectorsList.value, () => {
+  // console.log('connectorsList.value', connectorsList.value)
   const pinyinList = []
 
   connectorsList.value.forEach(ele => {
@@ -63,17 +63,13 @@ watch(connectorsList, () => {
 
   pinyinList.forEach(firstWord => {
     const list = connectorsList.value.filter(p => p.firstWord === firstWord)
-    pinyinConnectorsList.value.push({
+    pinyinConnectorsList.push({
       firstWord,
       list
     })
   })
   // console.log(pinyinConnectorsList.value)
-})
-
-onMounted(() => {
-  connectorsStore.loadAllConnectors()
-})
+}, { immediate: true })
 </script>
 
 <template>

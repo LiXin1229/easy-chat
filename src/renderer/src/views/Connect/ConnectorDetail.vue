@@ -2,11 +2,11 @@
 import { useRoute, useRouter } from 'vue-router'
 import { getConnectorDetailapi } from '../../api/connect'
 import TopTools from '../Layout/TopTools.vue'
-import { onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 const route = useRoute()
 const router = useRouter()
 
-const { wx_id, isfromNewfriend } = route.params
+let isfromNewfriend = ref(false)
 
 // 联系人详情
 const detail = ref({})
@@ -17,14 +17,11 @@ const getConnectorDetail = async (wx_id) => {
   // console.log(detail.value)
 }
 
-watch(() => route.params.wx_id, (newId) => {
+watch(() => [route.params.wx_id, route.params.isfromNewfriend], ([newId, isNew]) => {
   // console.log(newId)
   getConnectorDetail(newId)
-})
-
-onMounted(() => {
-  getConnectorDetail(wx_id)
-})
+  isfromNewfriend.value = isNew
+}, { immediate: true })
 </script>
 
 <template>
