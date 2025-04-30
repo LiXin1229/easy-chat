@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
-import { getConnectorDetailapi } from '../../api/connect'
+import { getConnectorDetailAPI } from '../../api/connect'
 import TopTools from '../Layout/TopTools.vue'
 import { ref, watch } from 'vue'
 const route = useRoute()
@@ -12,7 +12,7 @@ let isfromNewfriend = ref(false)
 const detail = ref({})
 
 const getConnectorDetail = async (wx_id) => {
-  const { data } = await getConnectorDetailapi(wx_id)
+  const { data } = await getConnectorDetailAPI(wx_id)
   detail.value = data.detail
   // console.log(detail.value)
 }

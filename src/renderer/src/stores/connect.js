@@ -22,6 +22,9 @@ export const useConnectors = defineStore('connectors', {
   getters: {
     newFriends (state) {
       return state.connectorsList.filter(friend => friend)
+    },
+    oldFriends (state) {
+      return state.connectorsList.filter(friend => friend.relation_status === 0)
     }
   }
 })

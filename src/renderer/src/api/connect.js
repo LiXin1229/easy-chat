@@ -9,11 +9,18 @@ export const getAllConnectors = (wx_id) => {
   })
 }
 
-export const getConnectorDetailapi = (wx_id) => {
+export const getConnectorDetailAPI = (wx_id) => {
   return request({
     url: '/connect/getConnectorDetail',
     params: {
       wx_id
     }
+  })
+}
+
+export const applicateConnectorAPI = (params) => {
+  return request({
+    url: '/connect/applicateConnector',
+    params
   })
 }

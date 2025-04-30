@@ -25,12 +25,12 @@ const handleClick = (wx_id, remark) => {
           {{ friend.nickname }}
         </div>
         <div class="selfIntro">
-          我是{{ friend.remark || friend.nickname }}
+          {{ friend.introduction }}
         </div>
       </div>
     </div>
     <div class="status">
-      已添加
+      {{ friend.relation_status === 0 ? '已添加' : '申请中' }}
     </div>
   </div>
 </template>

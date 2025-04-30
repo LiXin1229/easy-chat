@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { searchAPI } from '../../api/search'
 import { pinyin } from 'pinyin-pro'
 import { useConnectors } from '../../stores/connect'
+import ApplicationCard from '../../components/ApplicationCard.vue'
 
 const connectorsStore = useConnectors()
 
@@ -158,6 +159,32 @@ const addPinyinStyle = (str, indexArr) => {
   return newStr
 }
 
+const searchByIdRef = ref(null)
+let openMinCard = ref(false)
+let targetUser = reactive({})
+
+const searchById = async () => {
+  if (targetList.some(ele => ele.phone === searchKey.value)) {
+    // 跳转到聊天窗口
+    return
+  }
+
+  const { data } = await searchAPI(searchKey.value)
+  Object.assign(targetUser, data)
+  openMinCard.value = true
+  // console.log(data)
+}
+
+let showApplicationCard = ref(false)
+
+const showCard = () => {
+  showApplicationCard.value = true
+}
+
+const closeCard = () => {
+  showApplicationCard.value = false
+}
+
 const initTargetList = () => {
   const pinyin_config = {
     toneType: 'none'
@@ -170,18 +197,19 @@ const initTargetList = () => {
       nickname: connector.nickname,
       pinyin_remark: (pinyin(connector.remark || '', pinyin_config)).split(' '),
       pinyin_nickname: (pinyin(connector.nickname, pinyin_config)).split(' '),
-      avatar_url: connector.avatar_url
+      avatar_url: connector.avatar_url,
+      phone: connector.phone
     })
   })
 }
 
 const closeSearchList = (e) => {
-  e.target == searchListRef.value || (showSearchList.value = false)
+  (e.target == searchListRef.value || e.target == searchByIdRef.value) || (showSearchList.value = false);
+  searchKey.value = ''
 }
 
 onMounted(() => {
   initTargetList()
-  console.log('targetList', targetList)
 })
 </script>
 
@@ -253,7 +281,32 @@ onMounted(() => {
         </div>
       </div>
     </div>
+    <div class="search-wx_id" v-if="searchKey" @click.stop="searchById" ref="searchByIdRef">
+      <div class="profile">
+        <img src="../../assets/img/searchById.png" alt="">
+      </div>
+      <div class="detail">
+        网络查找手机号
+      </div>
+      <el-icon class="icon"><ArrowRightBold /></el-icon>
+      <div class="min-card" v-if="openMinCard">
+        <div class="top">
+          <div class="profile">
+            <img :src="targetUser.avatar_url" alt="">
+          </div>
+          <div class="nickname">
+            {{ targetUser.nickname }}
+          </div>
+        </div>
+        <div class="bottom">
+          <el-button type="primary" @click="showCard">添加到通讯录</el-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- <ApplicationCard :showCard="showApplicationCard" :wx_id="targetUser.wx_id" :nickname="targetUser.nickname" @closeCard="closeCard" /> -->
   </div>
+  <ApplicationCard :showCard="showApplicationCard" :wx_id="targetUser.wx_id" :nickname="targetUser.nickname" @closeCard="closeCard" />
 </template>
 
 <style scoped lang="scss">
@@ -301,6 +354,7 @@ onMounted(() => {
       line-height: 24px;
       padding-left: 10px;
       background-color: rgb(247, 247, 247);
+      cursor: default;
     }
 
     .connector-item {
@@ -309,6 +363,7 @@ onMounted(() => {
       height: 60px;
       padding: 10px;
       background-color: rgb(247, 247, 247);
+      cursor: default;
 
       .profile {
         width: 40px;
@@ -331,12 +386,89 @@ onMounted(() => {
       .single-line {
         line-height: 40px;
       }
+
+      &:hover {
+        background-color: #ededed;
+      }
     }
   }
 
-  .demo {
-    background-color: red;
-    color: green;
+  .search-wx_id {
+    position: relative;
+    display: flex;
+    justify-content: left;
+    height: 60px;
+    padding: 12px;
+    margin: 10px 0;
+    background-color: rgb(247, 247, 247);
+    cursor: default;
+
+    .profile {
+      width: 36px;
+      height: 36px;
+      margin-right: 10px;
+      border-radius: 5px;
+
+      img {
+        width: 100%;
+        border-radius: 5px;
+      }
+    }
+
+    .detail {
+      color: #222;
+      line-height: 36px;
+    }
+
+    .icon {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #a9a7a7;
+    }
+
+    &:hover {
+      background-color: #ededed;
+    }
+
+    .min-card {
+      position: absolute;
+      top: 0;
+      right: -244px;
+      width: 240px;
+      height: 170px;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: 0 0 10px 1px #cccc;
+
+      .top {
+        display: flex;
+        justify-content: left;
+        height: 100px;
+
+        .profile {
+          width: 60px;
+          height: 60px;
+          margin-right: 15px;
+          border-radius: 8px;
+
+          img {
+            width: 100%;
+            border-radius: 5px;
+          }
+        }
+
+        .nickname {
+          font-size: 16px;
+          color: #222;
+        }
+      }
+
+      .bottom {
+        text-align: center;
+      }
+    }
   }
 }
 </style>

@@ -33,16 +33,16 @@ const handleCoClick = (connector) => {
 }
 
 // 所有联系人
-const { connectorsList } = storeToRefs(connectorsStore)
+const { oldFriends } = storeToRefs(connectorsStore)
 
 // 按拼音处理联系人
 const pinyinConnectorsList = reactive([])
 
-watch(() => connectorsList.value, () => {
+watch(() => oldFriends, () => {
   // console.log('connectorsList.value', connectorsList.value)
   const pinyinList = []
 
-  connectorsList.value.forEach(ele => {
+  oldFriends.value.forEach(ele => {
     const uname = ele.remark || ele.nickname
     const firstWord = pinyin(uname.charAt(0), {
       pattern: 'first',  // 只要首字母
@@ -62,7 +62,7 @@ watch(() => connectorsList.value, () => {
   pinyinList.sort((a, b) => a - b) // 排序
 
   pinyinList.forEach(firstWord => {
-    const list = connectorsList.value.filter(p => p.firstWord === firstWord)
+    const list = oldFriends.value.filter(p => p.firstWord === firstWord)
     pinyinConnectorsList.push({
       firstWord,
       list
