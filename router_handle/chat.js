@@ -71,7 +71,7 @@ exports.setChat = (req, res) => {
 exports.getContent = (req, res) => {
   const { sender_id, receiver_id } = req.query
 
-  const getContentItem = 'select * from easy_chat.messages where (sender_id = ? and receiver_id = ?) or (receiver_id = ? and sender_id = ?) order by created_at asc'
+  const getContentItem = 'select * from easy_chat.messages where (sender_id = ? and receiver_id = ?) or (receiver_id = ? and sender_id = ?) order by created_at desc'
   db.query(getContentItem, [ sender_id, receiver_id, sender_id, receiver_id ], (err, results) => {
     if (err) return res.errHandle(err)
 

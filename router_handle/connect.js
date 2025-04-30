@@ -1,11 +1,12 @@
 const db = require('../db')
 
+// 获取所有联系人
 exports.getAllConnectors = (req, res) => {
   const { wx_id } = req.query
   // console.log(wx_id)
 
   const selectRelations = 'select * from easy_chat.user_relations where wx_id = ?'
-  const selectNickname = 'select nickname, avatar_url from easy_chat.users where wx_id = ?'
+  const selectNickname = 'select nickname, avatar_url, phone from easy_chat.users where wx_id = ?'
   db.query(selectRelations, wx_id, async (err, results) => {
     if (err) return res.errHandle(err)
 
@@ -31,7 +32,9 @@ exports.getAllConnectors = (req, res) => {
             relation_status: connector.relation_status,
             nickname: nick.nickname,
             created_at: connector.created_at,
-            avatar_url: nick.avatar_url
+            avatar_url: nick.avatar_url,
+            phone: nick.phone,
+            introduction: connector.introduction
           })
         })
       } catch (err) {
@@ -49,10 +52,10 @@ exports.getAllConnectors = (req, res) => {
   })
 }
 
+// 获取联系人详情
 exports.getConnectorDetail = (req, res) => {
   const { wx_id } = req.query
-
-  // 获取联系人详情
+  
   const selectConnector = 'select * from easy_chat.users where wx_id = ?'
   db.query(selectConnector, wx_id, (err, results) => {
     if (err) return res.errHandle(err)
@@ -63,6 +66,28 @@ exports.getConnectorDetail = (req, res) => {
       data: {
         detail: results[0]
       }
+    })
+  })
+}
+
+// 添加联系人
+exports.applicateConnector = (req, res) => {
+  const { sender_id, receiver_id, remark, introduction } = req.query
+
+  const addRelation = 'insert into easy_chat.user_relations set ?'
+  db.query(addRelation, { wx_id: sender_id, friend_id: receiver_id, relation_status: 1, remark }, (err) => {
+    if (err) return res.errHandle(err)
+
+    db.query(addRelation, { wx_id: receiver_id, friend_id: sender_id, relation_status: 1, introduction }, (err, result) => {
+      if (err) return res.errHandle(err)
+
+      res.send({
+        code: 200,
+        message: 'success',
+        data: {
+          message: '发送成功'
+        }
+      })
     })
   })
 }

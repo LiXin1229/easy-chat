@@ -3,7 +3,7 @@ const path = require('path')
 const router = express.Router()
 
 router.get('/:avatar_id', (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173')
+  res.setHeader('Access-Control-Allow-Origin', '*')
 
   const { avatar_id } = req.params
 

@@ -8,6 +8,7 @@ const fileRouter = require('./router/file.js')
 const connectRouter = require('./router/connect.js')
 const chatRouter = require('./router/chat.js')
 const settingRouter = require('./router/setting.js')
+const searchRouter = require('./router/search.js')
 
 // app.use(cors())
 
@@ -27,6 +28,7 @@ app.use('/file', fileRouter)
 app.use('/connect', connectRouter)
 app.use('/chat', chatRouter)
 app.use('/setting', settingRouter)
+app.use('/search', searchRouter)
 
 const port = 9091
 app.listen(port, () => {
