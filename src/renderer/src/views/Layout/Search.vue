@@ -3,9 +3,11 @@ import { onMounted, reactive, ref } from 'vue'
 import { searchAPI } from '../../api/search'
 import { pinyin } from 'pinyin-pro'
 import { useConnectors } from '../../stores/connect'
+import { useUser } from '../../stores/user'
 import ApplicationCard from '../../components/ApplicationCard.vue'
 
 const connectorsStore = useConnectors()
+const userStore = useUser()
 
 let searchKey = ref('')
 let showSearchList = ref(false)
@@ -163,8 +165,9 @@ const searchByIdRef = ref(null)
 let openMinCard = ref(false)
 let targetUser = reactive({})
 
+// 通过电话查找
 const searchById = async () => {
-  if (targetList.some(ele => ele.phone === searchKey.value)) {
+  if (targetList.some(ele => ele.phone === searchKey.value || userStore.userInfo.phone === searchKey.value)) {
     // 跳转到聊天窗口
     return
   }

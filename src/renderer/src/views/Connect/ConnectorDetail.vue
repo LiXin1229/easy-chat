@@ -17,7 +17,7 @@ const getConnectorDetail = async (wx_id) => {
   // console.log(detail.value)
 }
 
-watch(() => [route.params.wx_id, route.params.isfromNewfriend], ([newId, isNew]) => {
+watch(() => [route.params.wx_id, route.params.isfromNewfriend, route.params.relation_status], ([newId, isNew, sta]) => {
   // console.log(newId)
   getConnectorDetail(newId)
   isfromNewfriend.value = isNew

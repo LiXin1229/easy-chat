@@ -27,7 +27,8 @@ const handleCoClick = (connector) => {
     params: {
       wx_id: connector.wx_id,
       remark: connector.remark || connector.nickname,
-      isfromNewfriend: false
+      isfromNewfriend: false,
+      relation_status: connector.relation_status
     }
   })
 }

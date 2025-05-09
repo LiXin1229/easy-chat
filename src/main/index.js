@@ -48,9 +48,9 @@ const createWindow = () => {
     // console.log(config)
     setToken(config.token)
     store.set('user', {
-        user_id: config.user_id,
-        nickname: config.nickname,
-        avatar_url: config.avatar_url
+      user_id: config.user_id,
+      nickname: config.nickname,
+      avatar_url: config.avatar_url
     })
 
     // 连接 ws

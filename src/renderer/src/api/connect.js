@@ -21,6 +21,15 @@ export const getConnectorDetailAPI = (wx_id) => {
 export const applicateConnectorAPI = (params) => {
   return request({
     url: '/connect/applicateConnector',
-    params
+    params,
+    showMessage: true
+  })
+}
+
+export const acceptConnectorAPI = (params) => {
+  return request({
+    url: '/connect/acceptConnector',
+    params,
+    showMessage: true
   })
 }

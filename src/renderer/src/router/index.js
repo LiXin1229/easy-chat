@@ -69,7 +69,7 @@ const router = createRouter({
           component: ConnectIndex,
           children: [
             {
-              path: 'connectorDetail/:wx_id/:remark/:isfromNewfriend',
+              path: 'connectorDetail/:wx_id/:remark/:isfromNewfriend/:relation_status',
               name: 'connectorDetail',
               component: ConnectorDetail
             },
