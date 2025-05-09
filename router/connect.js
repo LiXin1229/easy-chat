@@ -12,4 +12,6 @@ router.post('/getConnectorDetail', connectHandle.getConnectorDetail)
 // 添加联系人
 router.post('/applicateConnector', connectHandle.applicateConnector)
 
+router.post('/acceptConnector', connectHandle.acceptConnector)
+
 module.exports = router

@@ -70,7 +70,7 @@ exports.getConnectorDetail = (req, res) => {
   })
 }
 
-// 添加联系人
+// 添加联系人 (发送)
 exports.applicateConnector = (req, res) => {
   const { sender_id, receiver_id, remark, introduction } = req.query
 
@@ -78,7 +78,7 @@ exports.applicateConnector = (req, res) => {
   db.query(addRelation, { wx_id: sender_id, friend_id: receiver_id, relation_status: 1, remark }, (err) => {
     if (err) return res.errHandle(err)
 
-    db.query(addRelation, { wx_id: receiver_id, friend_id: sender_id, relation_status: 1, introduction }, (err, result) => {
+    db.query(addRelation, { wx_id: receiver_id, friend_id: sender_id, relation_status: 2, introduction }, (err, result) => {
       if (err) return res.errHandle(err)
 
       res.send({
@@ -88,6 +88,33 @@ exports.applicateConnector = (req, res) => {
           message: '发送成功'
         }
       })
+    })
+  })
+}
+
+// 添加联系人 (接受)
+exports.acceptConnector = (req, res) => {
+  const { sender_id, receiver_id, remark } = req.query
+
+  const updateSenderRelation = 'update easy_chat.user_relations set relation_status = ?, remark = ? where wx_id = ? and friend_id = ?'
+  db.query(updateSenderRelation, [0, remark, sender_id, receiver_id], (err) => {
+    if (err) return res.errHandle(err)
+
+    const updateReceiverRelation = 'update easy_chat.user_relations set relation_status = ? where wx_id = ? and friend_id = ?'
+    db.query(updateReceiverRelation, [0, receiver_id, sender_id], (err, result) => {
+      if (err) return res.errHandle(err)
+
+      setTimeout(() => {
+        res.send({
+          code: 200,
+          message: 'success',
+          data: {
+            message: '添加成功',
+            user1_id: sender_id,
+            user2_id: receiver_id
+          }
+        })
+      }, 1000)
     })
   })
 }

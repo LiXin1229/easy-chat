@@ -57,13 +57,24 @@ exports.getChatList = (req, res) => {
 
 // 设置新会话
 exports.setChat = (req, res) => {
-  const { user1_id, user2_id } = req.query
+  const { sender_id, receiver_id } = req.query
 
   const setNewchat = 'insert into easy_chat.conversations set ?'
-  db.query(setNewchat, { user1_id, user2_id }, (err, results) => {
+  db.query(setNewchat, { user1_id: sender_id, user2_id: receiver_id }, (err) => {
     if (err) return res.errHandle(err)
     
-    console.log(results)
+    // console.log(results)
+    db.query(setNewchat, { user1_id: receiver_id, user2_id: sender_id }, (err) => {
+      if (err) return res.errHandle(err)
+
+      res.send({
+        code: 200,
+        message: 'success',
+        data: {
+          message: '开启新会话'
+        }
+      })
+    })
   })
 }
 
