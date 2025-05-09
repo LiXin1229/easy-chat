@@ -1,5 +1,16 @@
 import request from '../utils/request'
 
+// 设置新会话
+export const setChatAPI = (sender_id, receiver_id) => {
+  return request({
+    url: '/chat/setChat',
+    params: {
+      sender_id,
+      receiver_id
+    }
+  })
+}
+
 export const getChatList = (wx_id) => {
   return request({
     url: '/chat/getChatList',

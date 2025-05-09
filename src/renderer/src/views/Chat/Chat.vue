@@ -33,6 +33,7 @@ const scrollToBottom = () => {
 watch(() => route.query.receiver_id, (newId) => {
   // console.log(newId)
   receiver_id.value = newId
+  console.log(contentData.value)
 
   loadRemark()
   scrollToBottom()
@@ -248,6 +249,7 @@ const openNewWindow = async (message_id) => {
       overflow-y: auto;
       display: flex;
       flex-direction: column-reverse;
+      width: 100%;
     }
 
     .layer.left {

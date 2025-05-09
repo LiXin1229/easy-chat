@@ -1,5 +1,6 @@
 <script setup>
 import { watchEffect, ref, reactive } from 'vue'
+import { setChatAPI } from '../api/chat'
 import { useUser } from '../stores/user'
 import { useConnectors } from '../stores/connect'
 import { acceptConnectorAPI } from '../api/connect'
@@ -22,7 +23,9 @@ const submit = async () => {
   const { data } = await acceptConnectorAPI(formData)
 
   if (data.message === '添加成功') {
+    await setChatAPI(data.user1_id, data.user2_id)
     connectorsStore.loadAllConnectors()
+
   }
 }
 

@@ -74,7 +74,7 @@ export const useChat = defineStore('chat', {
       }
 
       const _content = this.chatContent.find(content => content.receiver_id === receiver_id)
-      // console.log('_content', _content)
+      console.log('_content', _content)
       if (_content) {
         _content.contents.unshift(text)
       } else {
