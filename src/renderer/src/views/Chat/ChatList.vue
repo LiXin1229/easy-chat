@@ -1,7 +1,7 @@
 <script setup>
 import Search from '../Layout/Search.vue'
 import { useChat } from '../../stores/chat'
-import { onMounted, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -10,18 +10,21 @@ const chatStore = useChat()
 // 聊天列表
 const chatList = computed(() => chatStore.chatList)
 
+const selectChat = ref(null)
+
 const loadChatList = () => {
   chatStore.setChatList()
 }
 
-const gotoChat = (receiver_id) => {
+const gotoChat = (chat) => {
+  selectChat.value = chat.conversation_id
   router.push({
     name: 'chat',
     query: {
-      receiver_id
+      receiver_id: chat.receiver_id
     }
   })
-  chatStore.receiver_id = receiver_id
+  chatStore.receiver_id = chat.receiver_id
 }
 
 onMounted(() => {
@@ -33,10 +36,10 @@ onMounted(() => {
   <div class="chat-list">
     <Search />
     <el-scrollbar height="calc(100vh - 60px)">
-      <div :class="['demo-item']"
+      <div :class="['demo-item', selectChat === chat.conversation_id && 'selected']"
         v-for="chat in chatList"
         :key="chat.conversation_id"
-        @click="gotoChat(chat.receiver_id)"
+        @click="gotoChat(chat)"
       >
         <div class="profile">
           <img :src="chat.avatar_url" alt="">
@@ -105,6 +108,10 @@ onMounted(() => {
       font-size: 12px;
       color: var(--text1);
     }
+  }
+
+  .demo-item.selected {
+    background-color: rgb(200, 198, 197);
   }
 }
 </style>

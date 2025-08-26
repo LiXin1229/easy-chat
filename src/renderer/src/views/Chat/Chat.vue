@@ -4,6 +4,7 @@ import Uploader from '../../utils/uploader'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import FileCard from '../../components/FileCard.vue'
+import CustTextarea from '../../components/CustTextarea.vue'
 import { useChat } from '../../stores/chat'
 import { useConnectors } from '../../stores/connect'
 import { storeToRefs } from 'pinia'
@@ -31,9 +32,8 @@ const scrollToBottom = () => {
 }
 
 watch(() => route.query.receiver_id, (newId) => {
-  // console.log(newId)
   receiver_id.value = newId
-  console.log(contentData.value)
+  // console.log(contentData.value)
 
   loadRemark()
   scrollToBottom()
@@ -49,6 +49,8 @@ const coversationArea = ref('')
 
 // 发送消息
 const sendMsg = () => {
+  if (!coversationArea.value.trim()) return
+
   window.api.sendText({
     sender_id: sender_id.value,
     receiver_id: receiver_id.value,
@@ -56,6 +58,14 @@ const sendMsg = () => {
     message_type: 'text',
     content: coversationArea.value
   })
+  coversationArea.value = ''
+}
+
+const keydownHandel = (e) => {
+  if (!e.shiftKey) {
+    e.preventDefault()
+    sendMsg()
+  }
 }
 
 let showCard = ref(false)
@@ -207,12 +217,25 @@ const openNewWindow = async (message_id) => {
       </div>
     </div>
     <div class="text-area">
-      <textarea type="text" v-model="coversationArea"></textarea>
-      <button @click="sendMsg">发送</button>
-      <label for="file-input" style="margin-left: 10px;">
-        <font-awesome-icon :icon="['far', 'folder-closed']" />
-      </label>
-      <input ref="fileInputRef" type="file" id="file-input" @change="openFolder" multiple>
+      <div class="tools">
+        <div class="send-file">
+          <label for="file-input">
+            <font-awesome-icon :icon="['far', 'folder-closed']" class="icon" />
+          </label>
+          <input ref="fileInputRef" type="file" id="file-input" @change="openFolder" multiple>
+        </div>
+      </div>
+      <!-- <textarea type="text" v-model="coversationArea"></textarea> -->
+      <cust-textarea
+        v-model="coversationArea"
+        resize="none"
+        type="textarea"
+        input-style="height: calc(180px - 50px - 30px); box-shadow: none; background-color: rgb(245, 245, 245); font-size: 16px;"
+        @keydown.stop.enter="keydownHandel($event)"
+      />
+      <div class="bottom">
+        <div class="submit-btn" @click="sendMsg">发送(S)</div>
+      </div>
     </div>
 
     <FileCard :fileList="fileList" :showCard="showCard" @closeCard="closeCard" @removeFile="removeFile" @sendFiles="sendFiles" />
@@ -242,7 +265,7 @@ const openNewWindow = async (message_id) => {
   .content {
     padding-left: 30px;
     color: #111;
-    height: 420px;
+    height: calc(100vh - 60px - 180px);
     display: flex;
 
     .inner {
@@ -250,6 +273,7 @@ const openNewWindow = async (message_id) => {
       display: flex;
       flex-direction: column-reverse;
       width: 100%;
+      padding-bottom: 15px;
     }
 
     .layer.left {
@@ -371,9 +395,44 @@ const openNewWindow = async (message_id) => {
 
   .text-area {
     border-top: 1px solid #dddd;
+    height: 200px;
+    background-color: rgb(245, 245, 245);
 
-    input[type="file"] {
-      display: none;
+    .tools {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+
+      .icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .send-file {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        input[type="file"] {
+          display: none;
+        }
+      }
+    }
+
+    .bottom {
+      display: flex;
+      justify-content: flex-end;
+      padding: 5px 20px;
+
+      .submit-btn {
+        background-color: rgb(233, 233, 233);
+        color: var(--green);
+        width: 100px;
+        height: 32px;
+        line-height: 32px;
+        text-align: center;
+      }
     }
   }
 }

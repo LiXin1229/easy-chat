@@ -68,13 +68,13 @@ export const useChat = defineStore('chat', {
     // 添加新消息
     async addMessage (receiver_id, text, other_id) {
       if (text.message_type === 2 || text.message_type === 4) {
-        console.log('File++')
+        // console.log('File++')
 
         text.img_url = '/api/file/download/file/min/' + text.message_id
       }
 
       const _content = this.chatContent.find(content => content.receiver_id === receiver_id)
-      console.log('_content', _content)
+      // console.log('_content', _content)
       if (_content) {
         _content.contents.unshift(text)
       } else {

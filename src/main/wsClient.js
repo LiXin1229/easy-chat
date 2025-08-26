@@ -40,7 +40,7 @@ const createWs = () => {
       eventEmitter.emit('websocket-message', message.data)
     }
   }
-  wss.onclode = () => {
+  wss.onclose = () => {
     console.log('关闭客户端，尝试重连')
     reconnect()
   }

@@ -1,21 +1,26 @@
 importScripts('spark.min.js')
 
-self.addEventListener('message', async e => {
-  const { chunkSlices } = e.data
+const spark = new SparkMD5.ArrayBuffer()
 
-  const spark = new SparkMD5.ArrayBuffer()
+self.addEventListener('message', async ({ data }) => {
+  try {
+    if (data === 'start') {
+      self.postMessage('next')
+      return
+    }
+    if (data === 'finish') {
+      self.postMessage(spark.end())
+      return
+    }
 
-  for (let chunk of chunkSlices) {
-    const arrayBuffer = await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.readAsArrayBuffer(chunk)
-      reader.onload = (e) => resolve(e.target.result)
-      reader.onerror = (err) => reject(err)
-    })
-    spark.append(arrayBuffer)
+    if (!(data instanceof Blob)) {
+      throw new Error('Worker 收到非 Blob 数据')
+    }
+
+    const buf = await data.arrayBuffer() // 比 FileReader 简洁
+    spark.append(buf)
+    self.postMessage('next')
+  } catch (error) {
+    throw new Error(`Worker内部错误${error}`)
   }
-  const fileHash = spark.end()
-  // console.log('worker hash: ', fileHash)
-
-  self.postMessage(fileHash)
 })
