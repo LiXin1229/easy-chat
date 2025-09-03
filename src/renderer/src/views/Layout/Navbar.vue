@@ -18,7 +18,7 @@ const changeActive = (active) => {
 }
 
 const loadProfile = () => {
-  // console.log(userStore.userInfo)
+  // console.log('loadProfile', userStore.userInfo)
   img_url.value = userStore.userInfo.avatar_url
 }
 

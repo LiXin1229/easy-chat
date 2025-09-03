@@ -1,3 +1,17 @@
+## 项目演示
+
+![](.\resources\example2.png)
+
+
+
+![](.\resources\example3.png)
+
+
+
+![](.\resources\example1.png)
+
+
+
 ## 创建项目
 
 ```
@@ -39,7 +53,7 @@ npm i uuid
 
 引入样式文件和 icon 图标
 
-![](D:\Projects\EasyChat\easy-chat-front\resources\样式文件.png)
+![](.\resources\样式文件.png)
 
 ```
 // base.scss

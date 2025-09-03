@@ -111,6 +111,7 @@ watchEffect(() => {
 
   :deep(.dialog) {
     width: 300px;
+
     .cropper {
       margin: 0 auto;
       width: 200px;
